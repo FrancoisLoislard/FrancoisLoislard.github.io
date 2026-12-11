@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REMIT on a trading desk: what the risk function actually runs — François Loislard</title>
+  <meta name="description" content="REMIT is not a compliance file, it is a daily process. What it requires from an energy trading desk, what REMIT II changed, and where the risk function fits.">
+  <meta property="og:title" content="REMIT on a trading desk: what the risk function actually runs">
+  <meta property="og:description" content="REMIT is not a compliance file, it is a daily process. What it requires from an energy trading desk, what REMIT II changed, and where the risk function fits.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_GB">
+  <meta property="article:published_time" content="2026-12-11">
+  <link rel="canonical" href="https://francoisloislard.github.io/insights/remit-trading-desk.html">
+  <link rel="alternate" hreflang="en" href="https://francoisloislard.github.io/insights/remit-trading-desk.html">
+  <link rel="alternate" hreflang="fr" href="https://francoisloislard.github.io/fr/articles/remit-desk-trading.html">
+  <link rel="alternate" hreflang="x-default" href="https://francoisloislard.github.io/insights/remit-trading-desk.html">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211g">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../" aria-label="François Loislard, home">
+        <span class="brand-mark" aria-hidden="true">FL</span>
+        <span class="brand-name">François Loislard</span>
+      </a>
+      <a class="lang-switch" href="../fr/articles/remit-desk-trading.html" hreflang="fr" lang="fr" title="Version française">FR</a>
+    </div>
+  </header>
+
+  <main id="main" class="article">
+    <div class="container">
+      <a class="back-link" href="../#insights">← All insights</a>
+      <p class="article-meta">Regulation · <time datetime="2026-12-11">11 December 2026</time> · 5 min read</p>
+      <h1>REMIT on a trading desk: what the risk function actually runs</h1>
+      <p class="article-lede">REMIT is often filed under compliance. On an energy trading desk it is a daily process: what the desk knows, what it reports, and how it trades when it knows something the market does not.</p>
+
+      <div class="article-body">
+        <p>REMIT, the EU regulation on wholesale energy market integrity and transparency, has applied since 2011 to electricity and gas traded in the European Union. It was revised in 2024 (REMIT II, in force since 7 May 2024) and its detailed reporting rules were recast in April 2026. For a trading company, the text matters less than the processes behind it, and most of them sit between the desk, the middle office and the risk function.</p>
+
+        <h2>Four obligations, one data flow</h2>
+        <p>For a market participant, REMIT comes down to four duties:</p>
+        <ul>
+          <li><strong>Register</strong> with the national regulator before trading, and keep the registration up to date.</li>
+          <li><strong>Report</strong> transactions and orders to ACER, the EU agency of energy regulators, directly or through a registered reporting mechanism.</li>
+          <li><strong>Publish inside information</strong> in a timely and effective way: a plant outage, a storage constraint, anything a reasonable trader would use.</li>
+          <li><strong>Do not abuse the market</strong>: no trading on inside information, no manipulation or attempted manipulation.</li>
+        </ul>
+        <p>Four obligations, but one data flow. The trade booked in the ETRM is the trade reported to ACER. The outage published on the inside information platform is the event the desk must not trade ahead of. The orders the regulator sees are the ones surveillance should already have reviewed. When these flows are not reconciled, REMIT issues tend to show up as data issues first.</p>
+
+        <blockquote class="pullquote">REMIT problems rarely start as misconduct. They start as a trade booked one way and reported another.</blockquote>
+
+        <h2>What REMIT II changed</h2>
+        <p>The 2024 revision tightened the framework after the 2022 energy crisis. For a trading company, four changes stand out:</p>
+        <ul>
+          <li><strong>Algorithmic trading</strong> must now be notified to the national regulator, with effective controls on the systems behind it.</li>
+          <li><strong>Surveillance</strong>: persons professionally arranging or executing transactions must detect and report suspicious orders and transactions. Since November 2024 this covers firms that execute transactions, not only brokers and trading venues.</li>
+          <li><strong>Non-EU participants</strong> trading EU products must designate a representative in the Union.</li>
+          <li><strong>Reporting</strong>: new implementing rules, published in April 2026, replace those of 2014, with changes phased in up to 2027.</li>
+        </ul>
+        <p>None of this changes the logic of REMIT. It raises the expectation that a trading company can show, with data, that it knows what it trades and how.</p>
+
+        <h2>Where the risk function fits</h2>
+        <p>Compliance owns the policy. In my experience, the controls that make it work sit close to the book:</p>
+        <ul>
+          <li><strong>Reconciliation.</strong> A daily check that every deal in the ETRM has been reported once, with the right price, volume and delivery profile. Rejections are treated like P&amp;L breaks: explained the same day.</li>
+          <li><strong>Inside information.</strong> A clear rule when the company holds unpublished information on its own assets: publish first, trade after. Operations and trading know who to call, and who decides.</li>
+          <li><strong>Surveillance.</strong> Order and trade alerts calibrated to the strategies the desk really runs, reviewed by someone who understands them. An alert nobody can interpret is not a control.</li>
+          <li><strong>Training.</strong> Traders who can explain, in their own words, what layering, wash trades or capacity withholding look like on their market.</li>
+        </ul>
+
+        <h2>Five questions for a trading company</h2>
+        <ol class="checklist">
+          <li>Can we reconcile, deal by deal, the ETRM with what was reported to ACER yesterday?</li>
+          <li>Who decides, within minutes, whether an event on our assets is inside information?</li>
+          <li>Do our surveillance alerts match the strategies the desk actually runs?</li>
+          <li>If we trade algorithmically, have we notified it, and could we show the controls?</li>
+          <li>Does the risk committee see REMIT indicators, or only a compliance report once a year?</li>
+        </ol>
+
+        <h2>Governance first, again</h2>
+        <p>REMIT works like any risk framework: it holds when the desk understands it and owns it. A trader who knows why an outage is published before trading resumes does not need a reminder. The regulation then stops being a file and becomes part of how the desk trades.</p>
+
+        <p class="article-refs">References: Regulation (EU) No 1227/2011 (REMIT); Regulation (EU) 2024/1106 (REMIT II); Implementing Regulation (EU) 2026/256 on data reporting; ACER open letters on the revised REMIT.</p>
+      </div>
+
+      <footer class="article-footer">
+        <div class="author-box">
+          <span class="brand-mark" aria-hidden="true">FL</span>
+          <div>
+            <p class="author-name">François Loislard</p>
+            <p class="author-role">Head of Risk in energy and commodity trading, with experience in France, Monaco and Switzerland. <a href="../#about">More about me</a></p>
+          </div>
+        </div>
+        <p class="article-disclaimer">The views expressed in this article are my own and do not represent those of my employer. General information only, not legal or investment advice.</p>
+        <a class="back-link" href="../#insights">← All insights</a>
+      </footer>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-year>2026</span> François Loislard</p>
+      <p><a href="../legal.html">Legal notice &amp; privacy</a> · No cookies, no tracking</p>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js?v=20261211g" defer></script>
+</body>
+</html>
