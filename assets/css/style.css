@@ -180,9 +180,9 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
   content: ""; position: absolute; left: 155px; top: 7px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--card); border: 2px solid var(--accent);
 }
-.cv-item:first-child::before { background: var(--accent); }
-.cv-side::before { border-color: var(--teal); }
+.cv-now::before { background: var(--accent); }
 .cv-when { font-size: .88rem; font-weight: 600; color: var(--accent-ink); margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.cv-place { display: block; font-weight: 500; color: var(--muted); }
 .cv-body h3 { font-size: 1.15rem; margin-bottom: .15em; }
 .cv-org { font-size: .92rem; font-weight: 600; color: var(--muted); margin-bottom: .5em; }
 .cv-body p:last-child { margin: 0; max-width: 46em; }
