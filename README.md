@@ -13,8 +13,9 @@ insights/*.html       Articles, English (linked from the Insights cards on the h
 fr/articles/*.html    Articles, French (same article, French slug)
 assets/css/style.css  Styles (colours and fonts are tokens at the top)
 assets/js/main.js     Mobile menu, footer year, contact form
-assets/js/charts.js   Animated charts: hero fan chart and the four "Risk views" (P&L, VaR, stop-loss, P&L explain)
-assets/img/icons.svg  Product pictograms (drawn for the site, no third-party logos), used with <use href="...#i-gas">
+assets/js/charts.js   Hero fan chart, risk cycle, and the "Risk views" dashboard (P&L, VaR, stop-loss, P&L explain)
+                      on a simulated multi-product book: overview, then tabs by desk / product / geography
+assets/img/icons.svg  Product and instrument pictograms (drawn for the site, no third-party logos), <use href="...#i-gas">
 assets/img/           Favicon and future images
 .nojekyll             Tells GitHub Pages to serve the files as they are
 ```
@@ -41,7 +42,9 @@ The site must show none of them once live.
 - Career content (employers, roles, results) comes from the owner's CV only. No client name and no
   internal figure of the current employer beyond what the CV states.
 - Charts use simulated data only (seeded generator in `charts.js`, same figures for every visitor) and say
-  so on the page. Never real book, P&L or limit figures from any employer.
+  so on the page. Never real book, P&L or limit figures from any employer. Every scope of the dashboard is a
+  sum of the same eight simulated sub-books, so desks, products and regions add up to the overview.
+- No personal P&L figures, and never "trading inside a framework I designed".
 - Product pictograms are drawn for the site. No exchange, hub or company logos (trademarks).
 - Writing style: trading vocabulary, short sentences, no marketing superlatives.
 - No cookies, analytics or third-party resources (fonts are system fonts), so no cookie banner is needed.
