@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Product pictograms, 24x24, line style. Used with <use href="assets/img/icons.svg#id">. -->
+  <symbol id="i-gas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.8c.6 2.6 2.4 4.3 3.7 5.9A6.4 6.4 0 0 1 18 13a6 6 0 0 1-12 0c0-2.1 1-3.8 2.3-5 .1 1.6.8 2.9 2 3.6-.3-3.2.3-6 1.7-8.8z"/>
+    <path d="M12 20.5a2.6 2.6 0 0 1-2.6-2.6c0-1.6 1.4-2.6 2.6-4.1 1.2 1.5 2.6 2.5 2.6 4.1a2.6 2.6 0 0 1-2.6 2.6z"/>
+  </symbol>
+  <symbol id="i-biogas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.5 3c.5 2.2 2 3.6 3.1 5a5.4 5.4 0 0 1 1.4 3.7 5 5 0 0 1-10 0c0-1.8.8-3.2 1.9-4.2.1 1.3.7 2.4 1.7 3-.3-2.7.2-5.1 1.9-7.5z"/>
+    <path d="M14.5 21c0-3.6 2.6-6 6.5-6 0 3.6-2.6 6-6.5 6z"/>
+    <path d="M14.5 21l3.5-3.4"/>
+  </symbol>
+  <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13.2 2.5 5 13.5h6l-1.2 8 8.2-11h-6z"/>
+  </symbol>
+  <symbol id="i-emissions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.55A6 6 0 0 0 6.3 8.7 4.9 4.9 0 0 0 7 18.5z"/>
+    <text x="12.2" y="16.1" text-anchor="middle" font-size="5.4" font-family="system-ui, Segoe UI, sans-serif" font-weight="700" fill="currentColor" stroke="none">CO2</text>
+  </symbol>
+  <symbol id="i-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="9.5" r="6.5"/>
+    <path d="M8.6 15.1 7.5 21.5l4.5-2.2 4.5 2.2-1.1-6.4"/>
+    <path d="M9.6 11.6c0-2.7 1.9-4.4 4.8-4.4 0 2.7-1.9 4.4-4.8 4.4z"/>
+    <path d="M9.6 11.6l2.4-2.2"/>
+  </symbol>
+  <symbol id="i-cee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.2 17.5h5.6M10 20.8h4"/>
+    <path d="M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.5 1 1.3 1 2.1v1.4h5.4v-1.4c0-.8.3-1.6 1-2.1A6.2 6.2 0 0 0 12 2.8z"/>
+    <path d="M10 9.6 11.5 11.2l2.7-3"/>
+  </symbol>
+  <symbol id="i-crude" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.8s6.2 6.6 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 9.4 12 2.8 12 2.8z"/>
+    <path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.7"/>
+  </symbol>
+  <symbol id="i-barrel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 3.5h11c.6 2.6.9 5.4.9 8.5s-.3 5.9-.9 8.5h-11c-.6-2.6-.9-5.4-.9-8.5s.3-5.9.9-8.5z"/>
+    <path d="M5.9 8.2h12.2M5.9 15.8h12.2"/>
+  </symbol>
+  <symbol id="i-biofuel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.8s6.2 6.6 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 9.4 12 2.8 12 2.8z"/>
+    <path d="M9.3 16.6c0-3 2.1-5 5.4-5 0 3-2.1 5-5.4 5z"/>
+    <path d="M9.3 16.6l2.7-2.5"/>
+  </symbol>
+  <symbol id="i-freight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 14.5h17l-2.2 4H5.7z"/>
+    <path d="M6.5 14.5V10h7v4.5M13.5 12h3.5v2.5M8.5 10V7h3v3"/>
+    <path d="M2.5 21.5c1.2 0 1.8-.8 3-.8s1.8.8 3 .8 1.8-.8 3-.8 1.8.8 3 .8 1.8-.8 3-.8 1.8.8 3 .8"/>
+  </symbol>
+  <symbol id="i-fx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8.5h14.5M15 5l3.5 3.5L15 12"/>
+    <path d="M20 15.5H5.5M9 12l-3.5 3.5L9 19"/>
+  </symbol>
+</svg>

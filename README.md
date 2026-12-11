@@ -12,7 +12,9 @@ fr/mentions-legales.html  Legal notice and privacy, French
 insights/*.html       Articles, English (linked from the Insights cards on the home page)
 fr/articles/*.html    Articles, French (same article, French slug)
 assets/css/style.css  Styles (colours and fonts are tokens at the top)
-assets/js/main.js     Mobile menu, footer year, illustrative fan chart
+assets/js/main.js     Mobile menu, footer year, contact form
+assets/js/charts.js   Animated charts: hero fan chart and the four "Risk views" (P&L, VaR, stop-loss, P&L explain)
+assets/img/icons.svg  Product pictograms (drawn for the site, no third-party logos), used with <use href="...#i-gas">
 assets/img/           Favicon and future images
 .nojekyll             Tells GitHub Pages to serve the files as they are
 ```
@@ -38,7 +40,10 @@ The site must show none of them once live.
   in `legal.html` (name, legal form, RCS, SIRET, VAT) come back only once the company exists.
 - Career content (employers, roles, results) comes from the owner's CV only. No client name and no
   internal figure of the current employer beyond what the CV states.
-- Charts use illustrative data and say so.
+- Charts use simulated data only (seeded generator in `charts.js`, same figures for every visitor) and say
+  so on the page. Never real book, P&L or limit figures from any employer.
+- Product pictograms are drawn for the site. No exchange, hub or company logos (trademarks).
+- Writing style: trading vocabulary, short sentences, no marketing superlatives.
 - No cookies, analytics or third-party resources (fonts are system fonts), so no cookie banner is needed.
 
 ## Contact form
