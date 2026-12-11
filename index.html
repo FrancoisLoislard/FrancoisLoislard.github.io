@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="fr" href="https://francoisloislard.github.io/fr/">
   <link rel="alternate" hreflang="x-default" href="https://francoisloislard.github.io/">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211g">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261211h">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,7 +29,7 @@
         <a href="#philosophy">Approach</a>
         <a href="#markets">Markets</a>
         <a href="#metrics">Risk views</a>
-        <a href="#experience">Experience</a>
+        <a href="#about">Experience</a>
         <a href="#insights">Insights</a>
         <a class="nav-cta" href="#contact">Contact</a>
       </nav>
@@ -51,7 +51,7 @@
           <p class="lead">Ten years across gas, power, environmental and oil markets, in France, Monaco and Switzerland. Limits set with the desk, numbers reconciled to the source, risks escalated before they turn into losses.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#philosophy">Approach</a>
-            <a class="btn btn-ghost" href="#experience">Experience</a>
+            <a class="btn btn-ghost" href="#about">Experience</a>
           </div>
         </div>
         <figure class="chart-card" aria-labelledby="fan-title">
@@ -150,12 +150,6 @@
             <li><span class="instr-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="assets/img/icons.svg#i-structured"></use></svg></span><span>Structured products</span></li>
           </ul>
         </div>
-        <dl class="cov-tags">
-          <div>
-            <dt>Strategies</dt>
-            <dd><ul class="tags"><li>Hedging programmes</li><li>Time spreads</li><li>Quality spreads</li><li>Greeks management</li></ul></dd>
-          </div>
-        </dl>
       </div>
     </section>
 
@@ -279,7 +273,7 @@
             <button class="viz-tab" type="button" role="tab" id="tab-product" aria-selected="false" aria-controls="risk-panel" tabindex="-1" data-dim="product">By product</button>
             <button class="viz-tab" type="button" role="tab" id="tab-region" aria-selected="false" aria-controls="risk-panel" tabindex="-1" data-dim="region">By geography</button>
           </div>
-          <p class="viz-scope-note"></p>
+          <div class="viz-scope-side"><p class="viz-scope-note" aria-live="polite"></p><button class="viz-reroll" type="button" title="Draw a new simulated year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.6h-4.6"/></svg>New scenario</button></div>
         </div>
         <div id="risk-panel" role="tabpanel" aria-labelledby="tab-all">
           <div class="viz-chips" role="group" aria-label="Choose a scope" hidden></div>
@@ -287,7 +281,6 @@
           <figure class="viz" aria-labelledby="v-pnl">
             <figcaption class="viz-head">
               <span><span class="viz-title" id="v-pnl">Cumulative P&amp;L</span><span class="viz-sub">Year to date, EUR k</span></span>
-              <button class="viz-replay" type="button" aria-label="Replay the cumulative P&amp;L chart">Replay</button>
             </figcaption>
             <div class="viz-plot"><svg id="chart-pnl" viewBox="0 0 520 250" role="img" aria-label="Simulated cumulative P&amp;L over one year."></svg></div>
             <dl class="viz-stats">
@@ -300,7 +293,6 @@
           <figure class="viz" aria-labelledby="v-var">
             <figcaption class="viz-head">
               <span><span class="viz-title" id="v-var">Value at Risk</span><span class="viz-sub">250 daily P&amp;L, historical, EUR k</span></span>
-              <button class="viz-replay" type="button" aria-label="Replay the Value at Risk chart">Replay</button>
             </figcaption>
             <div class="viz-plot"><svg id="chart-var" viewBox="0 0 520 250" role="img" aria-label="Simulated distribution of daily P&amp;L with VaR levels."></svg></div>
             <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Daily P&amp;L, days per bucket</span><span><i class="k k-neg"></i>Worst 5% of days</span></div>
@@ -314,7 +306,6 @@
           <figure class="viz" aria-labelledby="v-stop">
             <figcaption class="viz-head">
               <span><span class="viz-title" id="v-stop">Stop-loss</span><span class="viz-sub" data-sub>Long 50,000 MWh, EUR/MWh</span></span>
-              <button class="viz-replay" type="button" aria-label="Replay the stop-loss chart">Replay</button>
             </figcaption>
             <div class="viz-plot"><svg id="chart-stop" viewBox="0 0 520 250" role="img" aria-label="Simulated long position closed at its stop-loss."></svg></div>
             <div class="viz-legend" aria-hidden="true"><span><i class="k k-line"></i>Position open</span><span><i class="k k-after"></i>Market after the stop</span><span><i class="k k-dot k-dot-neg"></i>Stop hit</span></div>
@@ -328,7 +319,6 @@
           <figure class="viz" aria-labelledby="v-bridge">
             <figcaption class="viz-head">
               <span><span class="viz-title" id="v-bridge">P&amp;L explain</span><span class="viz-sub">Day P&amp;L by driver, EUR k</span></span>
-              <button class="viz-replay" type="button" aria-label="Replay the P&amp;L explain chart">Replay</button>
             </figcaption>
             <div class="viz-plot"><svg id="chart-bridge" viewBox="0 0 520 250" role="img" aria-label="Simulated P&amp;L explain bridge by driver."></svg></div>
             <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Gain</span><span><i class="k k-neg"></i>Loss</span><span><i class="k k-tot"></i>Day P&amp;L</span></div>
@@ -344,18 +334,17 @@
     </section>
 
     <!-- EXPERIENCE -->
-    <section class="section section-alt section-compact" id="experience">
+    <section class="section section-alt section-compact" id="about">
       <div class="container exp">
         <header class="section-head">
           <p class="eyebrow eyebrow-dark">Experience</p>
-          <h2>Engineer, between energy and finance</h2>
+          <h2>From utilities to trading, in three countries</h2>
         </header>
-        <ol class="route">
-          <li><span class="route-year">2015</span><span class="route-name">EDF</span><span class="route-tag">Gas, market risk</span></li>
-          <li><span class="route-year">2020</span><span class="route-name">ENGIE</span><span class="route-tag">Risk, then trading</span></li>
-          <li><span class="route-year">2023</span><span class="route-name">Monaco</span><span class="route-tag">New desks</span></li>
-          <li class="route-now"><span class="route-year">2026</span><span class="route-name">Switzerland</span><span class="route-tag">Head of Risk</span></li>
-        </ol>
+        <div class="story">
+          <p class="story-lede">An engineer by training (Grenoble INP, Paris-Dauphine, IFP School, CFA Level I), I learned the trade at major French utilities before moving into commodity trading, in Monaco and then Switzerland.</p>
+          <p>At EDF, from gas operations to market risk; at ENGIE, heading risk and then trading at a subsidiary. In Monaco, risk manager at a trading house; in Zurich, Head of Risk. From industrial assets to the trading book, the common thread has not changed: risk that everyone understands.</p>
+          <p>Alongside, I taught commodity markets at Mines ParisTech and CentraleSupélec. I work in French and English.</p>
+        </div>
       </div>
     </section>
 
@@ -367,37 +356,89 @@
           <h2>From the trade to the boardroom</h2>
         </header>
         <div class="cards">
-          <article class="card">
+          <article class="card xp" tabindex="0">
+            <h3>Tailored risk review</h3>
+            <div class="xp-body">
+              <p class="xp-short">A review of the business, then the controls it actually needs.</p>
+              <ul class="xp-more"><li>Risk map by business line</li><li>Process review, front to back office</li><li>Controls proportionate to the business</li><li>Prioritised action plan and follow-up</li></ul>
+            </div>
+          </article>
+          <article class="card xp" tabindex="0">
             <h3>Governance &amp; mandates</h3>
-            <p>Risk appetite, mandates, limit frameworks, committee charters, three lines of defence.</p>
+            <div class="xp-body">
+              <p class="xp-short">The framework that lets the desk trade.</p>
+              <ul class="xp-more"><li>Risk appetite</li><li>Mandates and limit frameworks</li><li>Committee charters and escalation</li><li>Three lines of defence</li></ul>
+            </div>
           </article>
-          <article class="card">
+          <article class="card xp" tabindex="0">
             <h3>Market risk &amp; valuation</h3>
-            <p>Positions, VaR and stress tests, Greeks, volatility surfaces, forward curves, model validation.</p>
+            <div class="xp-body">
+              <p class="xp-short">Measure the risk, value the book right.</p>
+              <ul class="xp-more"><li>Positions, VaR and stress tests</li><li>Greeks and volatility surfaces</li><li>Forward curves</li><li>Model validation</li></ul>
+            </div>
           </article>
-          <article class="card">
+          <article class="card xp" tabindex="0">
             <h3>P&amp;L explain</h3>
-            <p>Daily P&amp;L by driver: price, volume, new trades, time, vol, residual. Economic-to-accounting reconciliation.</p>
+            <div class="xp-body">
+              <p class="xp-short">Daily P&amp;L explained by driver.</p>
+              <ul class="xp-more"><li>Price, volume, new trades, time, volatility</li><li>Residual tracked and explained</li><li>Economic-to-accounting reconciliation</li></ul>
+            </div>
           </article>
-          <article class="card">
+          <article class="card xp" tabindex="0">
+            <h3>Strategy validation</h3>
+            <div class="xp-body">
+              <p class="xp-short">Control, backtesting and risk approval of trading strategies.</p>
+              <ul class="xp-more"><li>Hedging programmes</li><li>Time spreads</li><li>Quality spreads</li><li>Greeks management</li></ul>
+            </div>
+          </article>
+          <article class="card xp" tabindex="0">
             <h3>Credit risk</h3>
-            <p>Counterparty limits and exposure, collateral and netting, credit insurance, default scenarios.</p>
+            <div class="xp-body">
+              <p class="xp-short">Limit and secure counterparty exposure.</p>
+              <ul class="xp-more"><li>Limits and exposures</li><li>Collateral and netting</li><li>Credit insurance</li><li>Default scenarios</li></ul>
+            </div>
           </article>
-          <article class="card">
+          <article class="card xp" tabindex="0">
+            <h3>Counterparty onboarding &amp; monitoring</h3>
+            <div class="xp-body">
+              <p class="xp-short">From the first contact to daily monitoring.</p>
+              <ul class="xp-more"><li>KYC and financial analysis</li><li>Internal rating and initial limit</li><li>Exposure monitoring and alerts</li><li>Periodic limit review</li></ul>
+            </div>
+          </article>
+          <article class="card xp" tabindex="0">
             <h3>Liquidity &amp; cash</h3>
-            <p>Margin calls, cash forecasting, funding constraints of the book.</p>
+            <div class="xp-body">
+              <p class="xp-short">Anticipate margin calls and funding needs.</p>
+              <ul class="xp-more"><li>Margin calls and liquidity stress</li><li>Cash forecasting</li><li>Funding constraints of the book</li></ul>
+            </div>
           </article>
-          <article class="card">
+          <article class="card xp" tabindex="0">
             <h3>New desks &amp; products</h3>
-            <p>Mandates, limits and controls for new desks, from structured gas to fuel oil and freight.</p>
+            <div class="xp-body">
+              <p class="xp-short">A framework in place from the first trade.</p>
+              <ul class="xp-more"><li>New product approval</li><li>Mandates, limits and controls</li><li>From structured gas to fuel oil and freight</li></ul>
+            </div>
           </article>
-          <article class="card">
-            <h3>Risk technology</h3>
-            <p>Python, SQL, APIs, ETRM configuration, Power BI. Fast, auditable, reconciled.</p>
-          </article>
-          <article class="card">
+          <article class="card xp" tabindex="0">
             <h3>Regulation</h3>
-            <p>REMIT, EMIR, MAR, and the controls that make compliance routine.</p>
+            <div class="xp-body">
+              <p class="xp-short">REMIT, EMIR, MAR.</p>
+              <ul class="xp-more"><li>Reports reconciled every day</li><li>Order and trade surveillance</li><li>Compliance made routine</li><li>Notes: <a href="insights/remit-trading-desk.html">REMIT</a> · <a href="insights/mar-energy-desks.html">MAR</a> · <a href="insights/emir-commodity-trading.html">EMIR</a></li></ul>
+            </div>
+          </article>
+          <article class="card xp" tabindex="0">
+            <h3>Risk technology</h3>
+            <div class="xp-body">
+              <p class="xp-short">Python, SQL, APIs, ETRM, Power BI.</p>
+              <ul class="xp-more"><li>Automated, auditable reporting</li><li>ETRM configuration</li><li>Data reconciled to the source</li></ul>
+            </div>
+          </article>
+          <article class="card xp" tabindex="0">
+            <h3>Team training</h3>
+            <div class="xp-body">
+              <p class="xp-short">Teams that understand the risks they take.</p>
+              <ul class="xp-more"><li>Derivatives and financial techniques</li><li>Modelling, VaR and stress tests</li><li>Governance and risk culture</li><li>From the desk to the board</li></ul>
+            </div>
           </article>
         </div>
       </div>
@@ -413,48 +454,36 @@
         <div class="posts">
           <a class="post post-link" href="insights/invisible-risk-management.html">
             <p class="post-meta">Governance · 11 Dec 2026</p>
-            <h3>Invisible risk management: why the best controls are the ones nobody notices</h3>
+            <h3>Invisible risk management: embedding controls in trading desk processes</h3>
             <span class="post-read">Read the article →</span>
           </a>
           <a class="post post-link" href="insights/remit-trading-desk.html">
             <p class="post-meta">Regulation · 11 Dec 2026</p>
-            <h3>REMIT on a trading desk: what the risk function actually runs</h3>
+            <h3>REMIT: obligations and control framework for energy trading desks</h3>
             <span class="post-read">Read the article →</span>
           </a>
           <a class="post post-link" href="insights/mar-energy-desks.html">
             <p class="post-meta">Regulation · 11 Dec 2026</p>
-            <h3>MAR on energy desks: when a power or carbon trade becomes a financial-markets matter</h3>
+            <h3>MAR in energy markets: interaction with REMIT and market abuse controls</h3>
             <span class="post-read">Read the article →</span>
           </a>
           <a class="post post-link" href="insights/emir-commodity-trading.html">
             <p class="post-meta">Regulation · 11 Dec 2026</p>
-            <h3>EMIR for a commodity trading company: classification, thresholds and reporting after EMIR 3</h3>
+            <h3>EMIR 3 for commodity trading companies: classification, clearing thresholds and reporting</h3>
             <span class="post-read">Read the article →</span>
           </a>
           <article class="post">
             <p class="post-meta">Business partnering · Coming soon</p>
-            <h3>From gatekeeper to business partner: saying yes, safely</h3>
+            <h3>The risk function as a business partner: supporting growth within a controlled framework</h3>
           </article>
           <article class="post">
             <p class="post-meta">P&amp;L explain · Coming soon</p>
-            <h3>Why the daily P&amp;L does not add up, and how a P&amp;L explain fixes it</h3>
+            <h3>Daily P&amp;L explain: factor attribution and control of the residual</h3>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ABOUT -->
-    <section class="section" id="about">
-      <div class="container about-grid">
-        <header class="section-head">
-          <p class="eyebrow eyebrow-dark">About</p>
-          <h2>François Loislard</h2>
-        </header>
-        <div class="about-copy">
-          <p class="about-credo">Engineer by training (Grenoble INP, Paris-Dauphine, IFP School, CFA Level I), former lecturer in commodity markets at Mines ParisTech and CentraleSupélec, based in Zurich. My conviction: risk management serves the desk. Clear rules, built with the business and read the same way from the trading floor to the board. When it works, nobody notices it.</p>
-        </div>
-      </div>
-    </section>
 
     <!-- CONTACT -->
     <section class="section section-alt section-compact" id="contact">
@@ -497,7 +526,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=20261211g" defer></script>
-  <script src="assets/js/charts.js?v=20261211g" defer></script>
+  <script src="assets/js/main.js?v=20261211h" defer></script>
+  <script src="assets/js/charts.js?v=20261211h" defer></script>
 </body>
 </html>

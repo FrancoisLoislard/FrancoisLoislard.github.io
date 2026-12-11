@@ -1,6 +1,7 @@
 // Animated, illustrative figures: hero fan chart, risk cycle, and the "Risk views" dashboard
 // (cumulative P&L, VaR, stop-loss, P&L explain) on a simulated multi-product book.
-// All data is simulated with seeded generators, so every visitor sees the same figures.
+// All data is simulated with seeded generators: every visitor first sees the same year, and the
+// "New scenario" button draws a fresh one (daily P&L, today's P&L explain and the stop-loss paths).
 // Every scope (desk, product, region) is a sum of the same eight sub-books, so all views reconcile.
 // Charts are drawn in pixel units (viewBox = rendered size) and redrawn on resize, so text stays legible.
 (function () {
@@ -188,9 +189,33 @@
     { desk: "frt", product: "ffa", region: "me", s: 7, m: .4, sh: .02, x: [3, 0, 0, 0, -1, 0], pos: { dir: 1, qty: 60000, u: "t", px: "$/t", p0: 15, stop: .10, usd: true, seed: 51, name: "FFA" } }
   ];
   var DAYS = 250;
-  (function simulate() {
+  BOOKS.forEach(function (b) { b.x0 = b.x.slice(); b.pos.cur = b.pos.seed; });
+  // Today's P&L explain for a fresh scenario: price leads, smaller new-trade, time, vol and FX effects, rare residual.
+  function drawExplain(b, r) {
+    var s = b.s, sg = r() < 0.5 ? -1 : 1;
+    return [
+      sg * Math.round(s * (0.5 + 1.1 * Math.abs(normal(r)))),
+      Math.round(s * (0.05 + 0.2 * r())),
+      -Math.round(s * 0.12 * r()),
+      b.x0[3] ? Math.round(s * 0.15 * normal(r)) : 0,
+      b.pos.usd ? Math.round(s * 0.15 * normal(r)) : 0,
+      s >= 10 && r() < 0.4 ? (r() < 0.5 ? -1 : 1) : 0
+    ];
+  }
+  // Every scope keeps a readable explain: a total of at least 3k and a residual under 10% of it.
+  function tidyExplain() {
+    var groups = [BOOKS];
+    Object.keys(DIMS).forEach(function (dim) {
+      DIMS[dim].forEach(function (d) { groups.push(BOOKS.filter(function (b) { return b[dim] === d[0]; })); });
+    });
+    return groups.every(function (g) {
+      var tot = sum(g.map(function (b) { return sum(b.x); })), res = sum(g.map(function (b) { return b.x[5]; }));
+      return Math.abs(tot) >= 3 && Math.abs(res) * 10 <= Math.abs(tot);
+    });
+  }
+  function simulate(seed, fresh) {
     // One common factor per desk, so sub-books of the same desk move together (diversification shows across desks).
-    var r = rng(195);
+    var r = rng(seed);
     BOOKS.forEach(function (b) { b.daily = []; });
     for (var t = 0; t < DAYS; t++) {
       var f = [normal(r), normal(r), normal(r), normal(r)];
@@ -200,9 +225,23 @@
         b.daily.push(x);
       });
     }
+    if (fresh) {
+      for (var k = 0; k < 60; k++) {
+        BOOKS.forEach(function (b) { b.x = drawExplain(b, r); });
+        if (tidyExplain()) break;
+      }
+      // A stop-loss path whose stop is hit well inside the 90-day window.
+      BOOKS.forEach(function (b) {
+        var base = Math.floor(r() * 1e9), j = 0, h;
+        do { b.pos.cur = base + j++; h = hitDay(stopUnits(b.pos.cur)); } while ((h < 30 || h > 80) && j < 200);
+      });
+    } else {
+      BOOKS.forEach(function (b) { b.x = b.x0.slice(); b.pos.cur = b.pos.seed; });
+    }
     // Today's P&L is the explained P&L, so the bridge ties to the last point of the cumulative P&L.
     BOOKS.forEach(function (b) { b.daily[DAYS - 1] = sum(b.x); });
-  })();
+  }
+  simulate(195, false);
   function notional(b) { return b.pos.qty * b.pos.p0 / (b.pos.usd ? USD : 1); }
   function scopeOf(dim, key) {
     var books = BOOKS.filter(function (b) { return !dim || b[dim] === key; });
@@ -380,11 +419,15 @@
   }
 
   // ---------- 4. last stop-loss hit in scope ----------
-  function stopPath(pos) {
-    // Path in units of the stop distance (favourable, then adverse), converted to prices.
-    var r = rng(pos.seed), u = [0];
+  function stopUnits(seed) {
+    // Path in units of the stop distance: favourable first, then adverse.
+    var r = rng(seed), u = [0];
     for (var t = 1; t < 90; t++) u.push(u[t - 1] + ((t < 30 ? 0.17 : -0.31) + normal(r)) * 0.15);
-    return u.map(function (v) { return pos.p0 * (1 + pos.dir * pos.stop * v); });
+    return u;
+  }
+  function hitDay(u) { for (var t = 13; t < u.length; t++) if (u[t] <= u[12] - 1) return t; return -1; }   // entry on day 12
+  function stopPath(pos) {
+    return stopUnits(pos.cur).map(function (v) { return pos.p0 * (1 + pos.dir * pos.stop * v); });
   }
   function drawStop(card, svg, instant) {
     var live = alive(svg), pos = SCOPE.pos;
@@ -412,9 +455,14 @@
     var held = el(svg, "rect", { x: x(e), y: T, width: 0, height: H - T - B, "class": "held" });
     el(svg, "line", { x1: Lm, x2: W - R, y1: y(entry), y2: y(entry), "class": "ref" });
     el(svg, "line", { x1: Lm, x2: W - R, y1: y(stop), y2: y(stop), "class": "ref" });
+    function noteY(v, up) {     // flip a label to the other side of its line when it would touch the axis or the top
+      var yy = y(v);
+      if (!up && yy + 14 > H - B - 4) up = true; else if (up && yy - 15 < 0) up = false;
+      return yy + (up ? -6 : 14);
+    }
     var above = pos.dir > 0;   // long: entry label above its line, stop label below; short: the reverse
-    label(svg, W - R, y(entry) + (above ? -6 : 14), L("Entry ", "Entrée ") + num(entry, pd), "note", "end");
-    label(svg, W - R, y(stop) + (above ? 14 : -6), "Stop " + num(stop, pd) + " (" + signed(stopPct, 1) + (FR ? " %" : "%") + ")", "note", "end");
+    label(svg, W - R, noteY(entry, above), L("Entry ", "Entrée ") + num(entry, pd), "note", "end");
+    label(svg, W - R, noteY(stop, !above), "Stop " + num(stop, pd) + " (" + signed(stopPct, 1) + (FR ? " %" : "%") + ")", "note", "end");
     var after = el(svg, "path", { "class": "after" });
     var before = el(svg, "path", { "class": "line" });
     var mEntry = el(svg, "circle", { cx: x(e), cy: y(entry), r: 0, "class": "m-entry" });
@@ -449,6 +497,7 @@
     var live = alive(svg);
     var s = size(svg, 0.5, 220, 260), W = s.W, H = s.H, Lm = 34, R = 8, T = 22, B = 34;
     var names = FR ? ["Prix", "Nouveaux\ntrades", "Temps", "Vol", "Change", "Résiduel"] : ["Price", "New\ntrades", "Time", "Vol", "FX", "Residual"];
+    var shortNames = FR ? ["Prix", "Nouv.\ntrades", "Temps", "Vol", "FX", "Résid."] : ["Price", "New\ntrades", "Time", "Vol", "FX", "Resid."];
     var items = names.map(function (nm, i) { return [nm, SCOPE.x[i]]; });
     var total = sum(SCOPE.x), res = SCOPE.x[5];
     var levels = [0], run = 0;
@@ -470,7 +519,7 @@
       var isTotal = it[1] === null;
       var from = isTotal ? 0 : run, to = isTotal ? total : run + it[1], v = isTotal ? total : it[1];
       if (!isTotal) run = to;
-      label(svg, xs(i) + bw / 2, H - 20, it[0], "axis");
+      label(svg, xs(i) + bw / 2, H - 20, slot < 52 && !isTotal ? shortNames[i] : it[0], "axis");   // narrow chart: short names
       var sh = {
         name: it[0].replace("\n", " "), from: from, to: to, v: v, total: isTotal,
         p: el(svg, "path", { "class": isTotal ? "b-total" : v >= 0 ? "b-pos" : "b-neg" }),
@@ -513,7 +562,7 @@
     }));
   }
 
-  // ---------- wiring: draw when scrolled into view, replay on demand, redraw on resize ----------
+  // ---------- wiring: draw when scrolled into view, redraw on resize ----------
   var CHARTS = [["fan-chart", drawFan], ["chart-pnl", drawPnl], ["chart-var", drawVar], ["chart-stop", drawStop], ["chart-bridge", drawBridge]];
   var drawn = [], dashboard = [];
   var io = ("IntersectionObserver" in window && !REDUCED)
@@ -535,8 +584,6 @@
       c[1](card, svg, instant);
     };
     if (c[0] !== "fan-chart") dashboard.push(svg);
-    var replay = card && card.querySelector(".viz-replay");
-    if (replay) replay.addEventListener("click", function () { SPEED = 1; svg.__draw(false); });
     if (io) io.observe(svg); else svg.__draw(true);
   });
 
@@ -554,6 +601,7 @@
   var tabs = document.querySelectorAll(".viz-tabs [role=tab]");
   var chips = document.querySelector(".viz-chips");
   var note = document.querySelector(".viz-scope-note");
+  var CUR = { dim: null, key: null };
   function redrawDashboard() {
     SPEED = 0.55;
     dashboard.forEach(function (svg) { svg.__draw(false); });
@@ -565,6 +613,7 @@
     note.textContent = L("Scope: ", "Périmètre : ") + nm + " · " + L("YTD ", "YTD ") + eurK(SCOPE.ytd, true);
   }
   function select(dim, key) {
+    CUR = { dim: dim, key: key };
     SCOPE = scopeOf(dim, key);
     if (chips) chips.querySelectorAll(".viz-chip").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.key === key)); });
     setNote(dim, key);
@@ -605,6 +654,20 @@
     });
   });
   setNote(null, null);
+
+  // ---------- new scenario: a fresh simulated year, same scope ----------
+  var reroll = document.querySelector(".viz-reroll");
+  if (reroll) reroll.addEventListener("click", function () {
+    simulate(Math.floor(Math.random() * 1e9), true);
+    SCOPE = scopeOf(CUR.dim, CUR.key);
+    if (chips && CUR.dim) chips.querySelectorAll(".viz-chip").forEach(function (b) {
+      b.querySelector(".viz-chip-val").textContent = eurK(scopeOf(CUR.dim, b.dataset.key).ytd, true);
+    });
+    setNote(CUR.dim, CUR.key);
+    reroll.classList.remove("spin"); void reroll.offsetWidth; reroll.classList.add("spin");
+    SPEED = 0.8;
+    dashboard.forEach(function (svg) { svg.__draw(false); });
+  });
 
   // ---------- risk cycle: five steps around a ring, the active one highlighted ----------
   (function cycle() {
