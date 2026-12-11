@@ -34,9 +34,17 @@ The site must show none of them once live.
 
 - Personal, non-commercial site: no consulting offer, no prices. A services section and the company details
   in `legal.html` (name, legal form, RCS, SIRET, VAT) come back only once the company exists.
-- No employer name, client name or internal figure on the site.
+- Career content (employers, roles, results) comes from the owner's CV only. No client name and no
+  internal figure of the current employer beyond what the CV states.
 - Charts use illustrative data and say so.
 - No cookies, analytics or third-party resources (fonts are system fonts), so no cookie banner is needed.
+
+## Contact form
+
+The form on both home pages posts to Formspree (free plan), which forwards each message to the
+owner's mailbox. The endpoint is set once, in `FORM_ENDPOINT` at the top of the contact-form block
+in `assets/js/main.js`. While it is empty the form shows "not active yet". The hidden `_gotcha`
+field is Formspree's honeypot against spam bots.
 
 ## Preview locally
 

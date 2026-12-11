@@ -157,6 +157,48 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .section-head { max-width: 720px; margin-bottom: 44px; }
 .section-lead { font-size: 1.1rem; color: var(--muted); }
 
+/* Philosophy */
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.pillar { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px 24px; box-shadow: var(--shadow); }
+.pillar-num { display: block; font-family: var(--font-serif); font-size: 2rem; line-height: 1; color: var(--accent); margin-bottom: 14px; }
+.pillar h3 { font-size: 1.25rem; }
+.pillar p { color: var(--muted); margin: 0; }
+.partner {
+  display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; margin-top: 40px; padding: 34px 36px;
+  background: var(--ink); color: var(--on-dark); border-radius: 14px; position: relative; overflow: hidden;
+}
+.partner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--accent), var(--teal)); }
+.partner h3 { color: #fff; font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin: 0; }
+.partner-copy p { color: var(--on-dark-muted); }
+.partner-copy p:last-child { margin: 0; color: var(--on-dark); }
+
+/* Experience */
+.cv { list-style: none; margin: 0; padding: 0; position: relative; }
+.cv::before { content: ""; position: absolute; left: 160px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.cv-item { display: grid; grid-template-columns: 160px 1fr; gap: 0 40px; padding: 0 0 30px; position: relative; }
+.cv-item::before {
+  content: ""; position: absolute; left: 155px; top: 7px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--card); border: 2px solid var(--accent);
+}
+.cv-item:first-child::before { background: var(--accent); }
+.cv-side::before { border-color: var(--teal); }
+.cv-when { font-size: .88rem; font-weight: 600; color: var(--accent-ink); margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.cv-body h3 { font-size: 1.15rem; margin-bottom: .15em; }
+.cv-org { font-size: .92rem; font-weight: 600; color: var(--muted); margin-bottom: .5em; }
+.cv-body p:last-child { margin: 0; max-width: 46em; }
+
+/* Markets and instruments */
+.markets { margin-top: 36px; }
+.markets-label { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.tags { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tags li { font-size: .88rem; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+
+/* About details */
+.facts-list { margin: 26px 0 0; border-top: 1px solid var(--line); }
+.facts-list div { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.facts-list dt { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.facts-list dd { margin: 0; font-size: .98rem; }
+
 /* Expertise cards */
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .card {
@@ -177,15 +219,9 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
   background: var(--ink); color: #fff; font-weight: 700; font-size: .9rem; margin-bottom: 18px; position: relative;
 }
 .step h3 { margin-bottom: .2em; }
-.step-when { font-size: .82rem; font-weight: 600; color: var(--accent-ink); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .7em; }
 .step p:last-child { font-size: .95rem; color: var(--muted); }
 .callout { margin: 40px 0 0; padding: 18px 22px; background: var(--card); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; max-width: 760px; }
 
-/* Offers */
-.offers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-.offer { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 28px 22px; }
-.offer-tag { display: inline-block; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); background: #fbeee3; padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
-.offer p:last-child { color: var(--muted); margin: 0; }
 
 /* Principles */
 .principles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
@@ -203,11 +239,31 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .about-copy p { font-size: 1.05rem; }
 
 /* Contact */
-.contact { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-.contact-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.contact-list li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 18px 24px; border-top: 1px solid var(--line); align-items: baseline; }
-.contact-list li:first-child { border-top: 0; }
-.contact-label { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.contact { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: start; }
+
+/* Contact form */
+.contact-form { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 26px 18px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: .85rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.field .optional { font-weight: 400; color: var(--muted); }
+.field input, .field textarea {
+  width: 100%; font: inherit; font-size: .98rem; color: var(--text); background: var(--paper);
+  border: 1px solid #d6d0c2; border-radius: 8px; padding: 10px 12px; transition: border-color .15s, box-shadow .15s;
+}
+.field textarea { resize: vertical; min-height: 140px; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(217, 120, 45, .18); background: #fff; }
+.field.is-invalid input, .field.is-invalid textarea { border-color: #b3261e; }
+.field-error { display: block; font-size: .82rem; color: #b3261e; margin-top: 5px; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.form-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.btn-submit { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+.btn-submit:disabled { opacity: .6; cursor: progress; }
+.form-note { font-size: .85rem; color: var(--muted); margin: 0; }
+.form-status { margin: 14px 0 0; font-size: .95rem; min-height: 1.4em; }
+.form-status:empty { margin: 0; min-height: 0; }
+.form-status.is-success { color: #1e6b3a; }
+.form-status.is-error { color: #b3261e; }
 
 /* Footer */
 .site-footer { background: var(--ink); color: var(--on-dark-muted); font-size: .9rem; }
@@ -243,7 +299,12 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
   .site-nav .nav-cta { margin-top: 10px; text-align: center; }
   .hero { padding: 56px 0 64px; }
   .hero-grid, .about-grid, .contact { grid-template-columns: 1fr; gap: 36px; }
-  .offers, .posts { grid-template-columns: 1fr; }
+  .posts, .pillars { grid-template-columns: 1fr; }
+  .partner { grid-template-columns: 1fr; gap: 18px; padding: 28px 26px; }
+  .cv::before { left: 5px; }
+  .cv-item { grid-template-columns: 1fr; padding-left: 30px; }
+  .cv-item::before { left: 0; }
+  .cv-when { margin-bottom: 4px; }
   .section { padding: 68px 0; }
 }
 
@@ -254,6 +315,8 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
   .fact:nth-child(n+2) { border-top: 1px solid rgba(255, 255, 255, .08); }
   .timeline { grid-template-columns: 1fr; }
   .step::before { display: none; }
-  .contact-list li { grid-template-columns: 1fr; gap: 2px; }
+  .field-row { grid-template-columns: 1fr; gap: 0; }
+  .facts-list div { grid-template-columns: 1fr; gap: 2px; }
+  .contact-form { padding: 20px 18px 14px; }
   .chart-legend { flex-wrap: wrap; gap: 10px 16px; }
 }
