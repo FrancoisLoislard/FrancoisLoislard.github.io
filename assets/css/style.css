@@ -323,7 +323,7 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .instr-icon svg { width: 26px; height: 26px; }
 
 /* ===== Risk views (animated charts) ===== */
-:root { --pos: #139487; --neg: #d26a24; --tot: #22364b; }
+:root { --pos: #139487; --neg: #d26a24; --tot: #22364b; --risk: #6d87a3; --warn: #b7791f; --breach: #b42318; }
 .viz-scope { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 14px; }
 .viz-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
 .viz-tab { font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; transition: background .15s, color .15s; }
@@ -371,7 +371,23 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .viz .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .viz .bar, .viz .b-pos { fill: var(--pos); }
 .viz .bar.tail, .viz .b-neg { fill: var(--neg); }
-.viz .b-total { fill: var(--tot); }
+.viz .b-total, .viz .u-ok { fill: var(--tot); }
+.viz .b-risk { fill: var(--risk); }
+.viz .u-warn { fill: var(--warn); }
+.viz .u-breach { fill: var(--breach); }
+.viz .bar-muted { fill: #c5cfd9; }
+.viz .tol-band { fill: var(--pos); opacity: .09; }
+.viz .limit-line { stroke: var(--breach); stroke-width: 1.5; stroke-dasharray: 5 3; fill: none; }
+.viz .alert-line { stroke: var(--warn); stroke-width: 1.3; stroke-dasharray: 3 3; fill: none; }
+.viz .limit-tick { stroke: var(--ink); stroke-width: 2; }
+.viz .line-dark { fill: none; stroke: var(--tot); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.viz .line-2 { fill: none; stroke: var(--neg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.viz .area-2 { fill: var(--neg); opacity: .08; }
+.viz .pt { fill: var(--tot); stroke: #fff; stroke-width: 2; }
+.viz .ref-diag { stroke: #9aa5b0; stroke-width: 1.2; stroke-dasharray: 4 4; }
+.viz .cell-t { fill: var(--ink); font-size: 10px; font-weight: 600; font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.viz .cell-t.on-dark { fill: #fff; }
+.viz-num { display: inline-block; min-width: 26px; font-size: .74rem; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .viz .connector { stroke: #b9b2a3; stroke-width: 1; }
 .viz .cross { stroke: #9aa5b0; stroke-width: 1; }
 .viz .hover-dot { fill: #fff; stroke: var(--tot); stroke-width: 2; }
@@ -395,6 +411,19 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .k-after { width: 16px; height: 2px; background: #aab3bc; }
 .k-dot { width: 9px; height: 9px; border-radius: 50%; }
 .k-dot-neg { background: var(--neg); }
+.k-dot-tot { background: var(--tot); }
+.k-risk { background: var(--risk); }
+.k-warn { background: var(--warn); }
+.k-breach { background: var(--breach); }
+.k-muted { background: #c5cfd9; }
+.k-band { background: rgba(19, 148, 135, .18); }
+.k-shade { background: linear-gradient(90deg, rgba(19, 148, 135, .15), rgba(19, 148, 135, .9)); width: 22px; }
+.k-line-dark { width: 16px; height: 2px; background: var(--tot); }
+.k-line2 { width: 16px; height: 2px; background: var(--neg); }
+.k-limit { width: 16px; height: 0; border-top: 2px dashed var(--breach); border-radius: 0; }
+.k-alert { width: 16px; height: 0; border-top: 2px dashed var(--warn); border-radius: 0; }
+.k-ref { width: 16px; height: 0; border-top: 2px dashed #9aa5b0; border-radius: 0; }
+.k-tick { width: 2px; height: 12px; background: var(--ink); border-radius: 0; }
 .viz-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .viz-stats dt { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .viz-stats dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }

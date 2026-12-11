@@ -41,9 +41,13 @@ The site must show none of them once live.
   in `legal.html` (name, legal form, RCS, SIRET, VAT) come back only once the company exists.
 - Career content (employers, roles, results) comes from the owner's CV only. No client name and no
   internal figure of the current employer beyond what the CV states.
-- Charts use simulated data only (seeded generator in `charts.js`: every visitor first sees the same year, and the "New scenario" button draws a fresh one; labels were checked on 1,650 random scope/scenario combinations at desktop and mobile widths) and say
+- Charts use simulated data only (seeded generator in `charts.js`: every visitor first sees the same year, and the "New scenario" button draws a fresh one) and say
   so on the page. Never real book, P&L or limit figures from any employer. Every scope of the dashboard is a
   sum of the same eight simulated sub-books, so desks, products and regions add up to the overview.
+- "Risk views" shows 20 numbered example views (01-20), a pool from which the owner keeps the most relevant.
+  Views 01-15 follow the scope tabs; 16-20 (credit, PFE, liquidity, REMIT/EMIR reconciliation, confirmations)
+  are entity-wide and say "All businesses". Labels of the 20 views were checked on about 1,350 random
+  scope/scenario combinations, EN and FR, at desktop and mobile widths: no overlap, no overflow.
 - No personal P&L figures, and never "trading inside a framework I designed".
 - Product pictograms are drawn for the site. No exchange, hub or company logos (trademarks).
 - Writing style: trading vocabulary, short sentences, no marketing superlatives.
