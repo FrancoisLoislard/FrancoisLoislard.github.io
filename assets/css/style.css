@@ -67,8 +67,8 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
   backdrop-filter: saturate(140%) blur(8px);
   border-bottom: 1px solid rgba(255, 255, 255, .06);
 }
-.header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--on-dark); text-decoration: none; }
+.header-inner { display: flex; align-items: center; gap: 22px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--on-dark); text-decoration: none; margin-right: auto; }
 .brand:hover { color: #fff; }
 .brand-mark {
   display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
@@ -81,6 +81,12 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .site-nav a:hover { color: #fff; }
 .site-nav .nav-cta { color: var(--ink); background: var(--on-dark); padding: 7px 16px; border-radius: 999px; font-weight: 600; }
 .site-nav .nav-cta:hover { background: #fff; color: var(--ink); }
+
+.lang-switch {
+  color: var(--on-dark-muted); text-decoration: none; font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+  border: 1px solid rgba(233, 238, 243, .3); border-radius: 6px; padding: 4px 8px; line-height: 1.2;
+}
+.lang-switch:hover { color: #fff; border-color: var(--on-dark); }
 
 .nav-toggle { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; position: relative; }
 .nav-toggle-bar, .nav-toggle-bar::before, .nav-toggle-bar::after {

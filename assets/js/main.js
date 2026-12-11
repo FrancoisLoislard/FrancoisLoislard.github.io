@@ -80,8 +80,9 @@
     var t = el("text", { x: pad.left - 8, y: y(v) + 4, "text-anchor": "end", "class": "axis-label" });
     t.textContent = v;
   });
-  // x labels
-  [["M+1", 1], ["Y+1", 12], ["Y+2", 24], ["Y+3", 36]].forEach(function (d) {
+  // x labels (A = année on the French pages)
+  var yr = document.documentElement.lang === "fr" ? "A" : "Y";
+  [["M+1", 1], [yr + "+1", 12], [yr + "+2", 24], [yr + "+3", 36]].forEach(function (d) {
     var t = el("text", { x: x(d[1]), y: H - 8, "text-anchor": d[1] === 36 ? "end" : "middle", "class": "axis-label" });
     t.textContent = d[0];
   });

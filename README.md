@@ -5,8 +5,10 @@ Static site (plain HTML, CSS and JavaScript, no build step), hosted on GitHub Pa
 ## Structure
 
 ```
-index.html            Home page (all sections)
-legal.html            Legal notice and privacy
+index.html            Home page, English (all sections)
+legal.html            Legal notice and privacy, English
+fr/index.html         Home page, French
+fr/mentions-legales.html  Legal notice and privacy, French
 assets/css/style.css  Styles (colours and fonts are tokens at the top)
 assets/js/main.js     Mobile menu, footer year, illustrative fan chart
 assets/img/           Favicon and future images
@@ -25,6 +27,10 @@ Select-String -Path *.html -Pattern "To complete"
 The site must show none of them once live.
 
 ## Content rules
+
+- The site is bilingual: English at the root, French under `fr/`. Any change to one page goes to its
+  counterpart in the other language in the same commit. The EN/FR switch and the `hreflang` links
+  in each page's head point to the counterpart.
 
 - Personal, non-commercial site: no consulting offer, no prices. A services section and the company details
   in `legal.html` (name, legal form, RCS, SIRET, VAT) come back only once the company exists.
