@@ -9,6 +9,8 @@ index.html            Home page, English (all sections)
 legal.html            Legal notice and privacy, English
 fr/index.html         Home page, French
 fr/mentions-legales.html  Legal notice and privacy, French
+insights/*.html       Articles, English (linked from the Insights cards on the home page)
+fr/articles/*.html    Articles, French (same article, French slug)
 assets/css/style.css  Styles (colours and fonts are tokens at the top)
 assets/js/main.js     Mobile menu, footer year, illustrative fan chart
 assets/img/           Favicon and future images
