@@ -59,3 +59,10 @@ then open http://localhost:8000.
 ## Publish
 
 Every push to the `main` branch of the GitHub repository is published by GitHub Pages within a minute or two.
+
+GitHub Pages lets browsers cache files for 10 minutes. When `style.css` or `main.js` changes, bump the
+`?v=` tag on their links in all four pages in the same commit, so visitors get the new files at once:
+
+```bash
+V=$(date +%Y%m%d%H%M); sed -i -E "s#(assets/css/style\.css|assets/js/main\.js)(\?v=[A-Za-z0-9]+)?\"#\1?v=$V\"#g" index.html legal.html fr/index.html fr/mentions-legales.html
+```
