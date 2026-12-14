@@ -13,7 +13,7 @@ insights/*.html       Articles, English (linked from the Insights cards on the h
 fr/articles/*.html    Articles, French (same article, French slug)
 assets/css/style.css  Styles (colours and fonts are tokens at the top)
 assets/js/main.js     Mobile menu, footer year, contact form
-assets/js/charts.js   Hero fan chart, risk cycle, and the "Risk views" dashboard (P&L, VaR, stop-loss, P&L explain)
+assets/js/charts.js   Hero carousel, risk cycle, and the "Risk views" dashboard (P&L, VaR, stop-loss, P&L explain)
                       on a simulated multi-product book: overview, then tabs by desk / product / geography
 assets/img/icons.svg  Product and instrument pictograms (drawn for the site, no third-party logos), <use href="...#i-gas">
 assets/img/           Favicon and future images
@@ -44,10 +44,14 @@ The site must show none of them once live.
 - Charts use simulated data only (seeded generator in `charts.js`: every visitor first sees the same year, and the "New scenario" button draws a fresh one) and say
   so on the page. Never real book, P&L or limit figures from any employer. Every scope of the dashboard is a
   sum of the same eight simulated sub-books, so desks, products and regions add up to the overview.
+- Order of magnitude, kept on purpose different from any employer's set-up: amounts in EUR millions, a whole book
+  earning EUR 100m to 1bn a year (the default year makes about EUR 500m; "New scenario" redraws until it is inside
+  that range), historical VaR 99% 1 day on a 250-day window, alerts at 90% of a limit, limit status in green
+  (within limit), orange (alert) and red (breach), always with the word next to the colour.
 - "Risk views" shows 20 example views in three carousels: Essentials (7), Recommended (7), Tailored (6).
   Credit, PFE, liquidity, REMIT/EMIR reconciliation and confirmations are entity-wide and say "All businesses";
   the other views follow the scope tabs. The hero carousel reuses five essential views, always on the whole book.
-  Charts outside a carousel's view redraw when they slide in. Labels were checked on about 900 random
+  Charts outside a carousel's view redraw when they slide in. Labels were checked on about 1,100 random
   scope/scenario combinations, EN and FR, at desktop, tablet and mobile widths: no overlap, no overflow.
 - No personal P&L figures, and never "trading inside a framework I designed".
 - Product pictograms are drawn for the site. No exchange, hub or company logos (trademarks).

@@ -327,7 +327,7 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .instr-icon svg { width: 26px; height: 26px; }
 
 /* ===== Risk views (animated charts) ===== */
-:root { --pos: #139487; --neg: #d26a24; --tot: #22364b; --risk: #6d87a3; --warn: #b7791f; --breach: #b42318; }
+:root { --pos: #139487; --neg: #d26a24; --tot: #22364b; --risk: #6d87a3; --ok: #2b8a3e; --warn: #e8890c; --breach: #c92a2a; }
 .viz-scope { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 14px; }
 .viz-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
 .viz-tab { font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; transition: background .15s, color .15s; }
@@ -386,7 +386,8 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .viz .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .viz .bar, .viz .b-pos { fill: var(--pos); }
 .viz .bar.tail, .viz .b-neg { fill: var(--neg); }
-.viz .b-total, .viz .u-ok { fill: var(--tot); }
+.viz .b-total { fill: var(--tot); }
+.viz .u-ok { fill: var(--ok); }
 .viz .b-risk { fill: var(--risk); }
 .viz .u-warn { fill: var(--warn); }
 .viz .u-breach { fill: var(--breach); }
@@ -421,6 +422,7 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .k-pos { background: var(--pos); }
 .k-neg { background: var(--neg); }
 .k-tot { background: var(--tot); }
+.k-ok { background: var(--ok); }
 .k-line { width: 16px; height: 2px; background: var(--pos); }
 .k-after { width: 16px; height: 2px; background: #aab3bc; }
 .k-dot { width: 9px; height: 9px; border-radius: 50%; }

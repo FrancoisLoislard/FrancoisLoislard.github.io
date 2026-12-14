@@ -14,7 +14,7 @@
   <link rel="alternate" hreflang="fr" href="https://francoisloislard.github.io/fr/">
   <link rel="alternate" hreflang="x-default" href="https://francoisloislard.github.io/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261214a">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261214b">
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -58,27 +58,27 @@
           <div class="hero-slides">
               <figure class="viz hero-slide is-active" aria-labelledby="hv-pnl">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="hv-pnl">P&amp;L cumulé</span><span class="viz-sub">Depuis le début de l'année, k€</span></span>
+                  <span><span class="viz-title" id="hv-pnl">P&amp;L cumulé</span><span class="viz-sub">Depuis le début de l'année, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="hero-pnl" viewBox="0 0 520 250" role="img" aria-label="P&amp;L cumulé simulé sur un an."></svg></div>
               </figure>
               <figure class="viz hero-slide" aria-hidden="true" inert aria-labelledby="hv-bridge">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="hv-bridge">Analyse du P&amp;L</span><span class="viz-sub">P&amp;L du jour par facteur, k€</span></span>
+                  <span><span class="viz-title" id="hv-bridge">Analyse du P&amp;L</span><span class="viz-sub">P&amp;L du jour par facteur, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="hero-bridge" viewBox="0 0 520 250" role="img" aria-label="Analyse du P&amp;L simulée, en pont par facteur."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Gain</span><span><i class="k k-neg"></i>Perte</span><span><i class="k k-tot"></i>P&amp;L du jour</span></div>
               </figure>
               <figure class="viz hero-slide" aria-hidden="true" inert aria-labelledby="hv-varlim">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="hv-varlim">VaR et limite</span><span class="viz-sub">VaR 95 % à 1 jour, 60 jours glissants, k€</span></span>
+                  <span><span class="viz-title" id="hv-varlim">VaR et limite</span><span class="viz-sub">VaR 99&nbsp;% à 1 jour, historique de 250 jours, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="hero-varlim" viewBox="0 0 520 250" role="img" aria-label="VaR simulée face à sa limite."></svg></div>
-                <div class="viz-legend" aria-hidden="true"><span><i class="k k-line"></i>VaR 95 %</span><span><i class="k k-limit"></i>Limite</span><span><i class="k k-alert"></i>Alerte à 80 %</span></div>
+                <div class="viz-legend" aria-hidden="true"><span><i class="k k-line"></i>VaR 99&nbsp;%</span><span><i class="k k-limit"></i>Limite</span><span><i class="k k-alert"></i>Alerte à 90&nbsp;%</span></div>
               </figure>
               <figure class="viz hero-slide" aria-hidden="true" inert aria-labelledby="hv-stress">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="hv-stress">Stress tests</span><span class="viz-sub">Impact immédiat sur le P&amp;L par scénario, k€</span></span>
+                  <span><span class="viz-title" id="hv-stress">Stress tests</span><span class="viz-sub">Impact immédiat sur le P&amp;L par scénario, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="hero-stress" viewBox="0 0 520 250" role="img" aria-label="Stress tests simulés."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Gain</span><span><i class="k k-neg"></i>Perte</span><span><i class="k k-limit"></i>Limite de stress</span></div>
@@ -88,7 +88,7 @@
                   <span><span class="viz-title" id="hv-usage">Utilisation des limites</span><span class="viz-sub">Part de chaque limite consommée aujourd'hui</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="hero-usage" viewBox="0 0 520 250" role="img" aria-label="Utilisation simulée des limites."></svg></div>
-                <div class="viz-legend" aria-hidden="true"><span><i class="k k-tot"></i>Dans la limite</span><span><i class="k k-warn"></i>Alerte, 80 % ou plus</span><span><i class="k k-breach"></i>Dépassement</span></div>
+                <div class="viz-legend" aria-hidden="true"><span><i class="k k-ok"></i>Dans la limite</span><span><i class="k k-warn"></i>Alerte, 90&nbsp;% ou plus</span><span><i class="k k-breach"></i>Dépassement</span></div>
               </figure>
           </div>
           <div class="hero-show-nav">
@@ -326,7 +326,7 @@
             <div class="viz-track" tabindex="0" role="group" aria-roledescription="carrousel" aria-labelledby="tier-core">
               <figure class="viz" aria-labelledby="v-pnl">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-pnl">P&amp;L cumulé</span><span class="viz-sub">Depuis le début de l'année, k€</span></span>
+                  <span><span class="viz-title" id="v-pnl">P&amp;L cumulé</span><span class="viz-sub">Depuis le début de l'année, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-pnl" viewBox="0 0 520 250" role="img" aria-label="P&amp;L cumulé simulé sur un an."></svg></div>
                 <dl class="viz-stats">
@@ -337,7 +337,7 @@
               </figure>
               <figure class="viz" aria-labelledby="v-bridge">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-bridge">Analyse du P&amp;L</span><span class="viz-sub">P&amp;L du jour par facteur, k€</span></span>
+                  <span><span class="viz-title" id="v-bridge">Analyse du P&amp;L</span><span class="viz-sub">P&amp;L du jour par facteur, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-bridge" viewBox="0 0 520 250" role="img" aria-label="Analyse du P&amp;L simulée, en pont par facteur."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Gain</span><span><i class="k k-neg"></i>Perte</span><span><i class="k k-tot"></i>P&amp;L du jour</span></div>
@@ -349,10 +349,10 @@
               </figure>
               <figure class="viz" aria-labelledby="v-varlim">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-varlim">VaR et limite</span><span class="viz-sub">VaR 95 % à 1 jour, 60 jours glissants, k€</span></span>
+                  <span><span class="viz-title" id="v-varlim">VaR et limite</span><span class="viz-sub">VaR 99&nbsp;% à 1 jour, historique de 250 jours, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-varlim" viewBox="0 0 520 250" role="img" aria-label="VaR simulée face à sa limite."></svg></div>
-                <div class="viz-legend" aria-hidden="true"><span><i class="k k-line"></i>VaR 95 %</span><span><i class="k k-limit"></i>Limite</span><span><i class="k k-alert"></i>Alerte à 80 %</span></div>
+                <div class="viz-legend" aria-hidden="true"><span><i class="k k-line"></i>VaR 99&nbsp;%</span><span><i class="k k-limit"></i>Limite</span><span><i class="k k-alert"></i>Alerte à 90&nbsp;%</span></div>
                 <dl class="viz-stats"><div><dt>VaR du jour</dt><dd data-stat="vl-today">—</dd></div><div><dt>Limite</dt><dd data-stat="vl-limit">—</dd></div><div><dt>Utilisation</dt><dd data-stat="vl-use">—</dd></div></dl>
               </figure>
               <figure class="viz" aria-labelledby="v-usage">
@@ -360,12 +360,12 @@
                   <span><span class="viz-title" id="v-usage">Utilisation des limites</span><span class="viz-sub">Part de chaque limite consommée aujourd'hui</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-usage" viewBox="0 0 520 250" role="img" aria-label="Utilisation simulée des limites."></svg></div>
-                <div class="viz-legend" aria-hidden="true"><span><i class="k k-tot"></i>Dans la limite</span><span><i class="k k-warn"></i>Alerte, 80 % ou plus</span><span><i class="k k-breach"></i>Dépassement</span></div>
+                <div class="viz-legend" aria-hidden="true"><span><i class="k k-ok"></i>Dans la limite</span><span><i class="k k-warn"></i>Alerte, 90&nbsp;% ou plus</span><span><i class="k k-breach"></i>Dépassement</span></div>
                 <dl class="viz-stats"><div><dt>Plus forte utilisation</dt><dd data-stat="ut-max">—</dd></div><div><dt>En alerte</dt><dd data-stat="ut-warn">—</dd></div><div><dt>Dépassements</dt><dd data-stat="ut-breach">—</dd></div></dl>
               </figure>
               <figure class="viz" aria-labelledby="v-stress">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-stress">Stress tests</span><span class="viz-sub">Impact immédiat sur le P&amp;L par scénario, k€</span></span>
+                  <span><span class="viz-title" id="v-stress">Stress tests</span><span class="viz-sub">Impact immédiat sur le P&amp;L par scénario, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-stress" viewBox="0 0 520 250" role="img" aria-label="Stress tests simulés."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Gain</span><span><i class="k k-neg"></i>Perte</span><span><i class="k k-limit"></i>Limite de stress</span></div>
@@ -373,7 +373,7 @@
               </figure>
               <figure class="viz" aria-labelledby="v-ladder">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-ladder">Positions par maturité</span><span class="viz-sub">Delta, k€ pour 1 % de variation de prix</span></span>
+                  <span><span class="viz-title" id="v-ladder">Positions par maturité</span><span class="viz-sub">Delta, M€ pour 1 % de variation de prix</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-ladder" viewBox="0 0 520 250" role="img" aria-label="Delta simulé par maturité."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Long</span><span><i class="k k-neg"></i>Short</span></div>
@@ -381,10 +381,10 @@
               </figure>
               <figure class="viz" aria-labelledby="v-credit">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-credit">Risque de crédit par contrepartie</span><span class="viz-sub">Toutes activités · exposition nette après collatéral et limite, k€</span></span>
+                  <span><span class="viz-title" id="v-credit">Risque de crédit par contrepartie</span><span class="viz-sub">Toutes activités · exposition nette après collatéral et limite, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-credit" viewBox="0 0 520 250" role="img" aria-label="Exposition de crédit simulée par contrepartie."></svg></div>
-                <div class="viz-legend" aria-hidden="true"><span><i class="k k-tot"></i>Exposition</span><span><i class="k k-warn"></i>Alerte, 80 % ou plus</span><span><i class="k k-tick"></i>Limite</span></div>
+                <div class="viz-legend" aria-hidden="true"><span><i class="k k-ok"></i>Dans la limite</span><span><i class="k k-warn"></i>Alerte, 90&nbsp;% ou plus</span><span><i class="k k-tick"></i>Limite</span></div>
                 <dl class="viz-stats"><div><dt>Exposition totale</dt><dd data-stat="cr-total">—</dd></div><div><dt>Plus forte utilisation</dt><dd data-stat="cr-max">—</dd></div><div><dt>En alerte</dt><dd data-stat="cr-warn">—</dd></div></dl>
               </figure>
             </div>
@@ -404,19 +404,19 @@
             <div class="viz-track" tabindex="0" role="group" aria-roledescription="carrousel" aria-labelledby="tier-plus">
               <figure class="viz" aria-labelledby="v-var">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-var">Value at Risk</span><span class="viz-sub">250 P&amp;L journaliers, historique, k€</span></span>
+                  <span><span class="viz-title" id="v-var">Value at Risk</span><span class="viz-sub">250 P&amp;L journaliers, historique, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-var" viewBox="0 0 520 250" role="img" aria-label="Distribution simulée des P&amp;L journaliers et niveaux de VaR."></svg></div>
-                <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>P&amp;L journalier, jours par tranche</span><span><i class="k k-neg"></i>5&nbsp;% des pires jours</span></div>
+                <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>P&amp;L journalier, jours par tranche</span><span><i class="k k-neg"></i>Au-delà de la VaR 99&nbsp;%</span></div>
                 <dl class="viz-stats">
-                  <div><dt>VaR 95&nbsp;%</dt><dd data-stat="v95">—</dd></div>
-                  <div><dt>VaR 99&nbsp;%</dt><dd data-stat="v99">—</dd></div>
+                  <div><dt>VaR 99&nbsp;%, 1 jour</dt><dd data-stat="v99">—</dd></div>
                   <div><dt>ES 97,5&nbsp;%</dt><dd data-stat="es">—</dd></div>
+                  <div><dt>Pire journée</dt><dd data-stat="worst">—</dd></div>
                 </dl>
               </figure>
               <figure class="viz" aria-labelledby="v-stop">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-stop">Stop-loss</span><span class="viz-sub" data-sub>Long 50&nbsp;000 MWh, €/MWh</span></span>
+                  <span><span class="viz-title" id="v-stop">Stop-loss</span><span class="viz-sub" data-sub>Long 2 TWh gaz, €/MWh</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-stop" viewBox="0 0 520 250" role="img" aria-label="Position longue simulée, coupée à son stop-loss."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-line"></i>Position ouverte</span><span><i class="k k-after"></i>Marché après le stop</span><span><i class="k k-dot k-dot-neg"></i>Stop touché</span></div>
@@ -428,15 +428,15 @@
               </figure>
               <figure class="viz" aria-labelledby="v-backtest">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-backtest">Backtesting de la VaR</span><span class="viz-sub">P&amp;L du jour face à la VaR de la veille, k€</span></span>
+                  <span><span class="viz-title" id="v-backtest">Backtesting de la VaR</span><span class="viz-sub">P&amp;L du jour face à la VaR 99&nbsp;% de la veille, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-backtest" viewBox="0 0 520 250" role="img" aria-label="Backtesting simulé de la VaR."></svg></div>
-                <div class="viz-legend" aria-hidden="true"><span><i class="k k-muted"></i>P&amp;L du jour</span><span><i class="k k-line-dark"></i>−VaR 95 %</span><span><i class="k k-neg"></i>Exception</span></div>
+                <div class="viz-legend" aria-hidden="true"><span><i class="k k-muted"></i>P&amp;L du jour</span><span><i class="k k-line-dark"></i>−VaR 99&nbsp;%</span><span><i class="k k-neg"></i>Exception</span></div>
                 <dl class="viz-stats"><div><dt>Exceptions</dt><dd data-stat="bt-exc">—</dd></div><div><dt>Attendues</dt><dd data-stat="bt-exp">—</dd></div><div><dt>Taux d'exception</dt><dd data-stat="bt-rate">—</dd></div></dl>
               </figure>
               <figure class="viz" aria-labelledby="v-ipv">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-ipv">Contrôle indépendant des prix</span><span class="viz-sub">Valorisations du desk moins prix indépendants, k€</span></span>
+                  <span><span class="viz-title" id="v-ipv">Contrôle indépendant des prix</span><span class="viz-sub">Valorisations du desk moins prix indépendants, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-ipv" viewBox="0 0 520 250" role="img" aria-label="Contrôle indépendant des prix simulé."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-risk"></i>Dans la tolérance</span><span><i class="k k-neg"></i>Hors tolérance</span><span><i class="k k-band"></i>Bande de tolérance</span></div>
@@ -444,7 +444,7 @@
               </figure>
               <figure class="viz" aria-labelledby="v-monthly">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-monthly">P&amp;L mensuel</span><span class="viz-sub">P&amp;L par mois et par activité, k€</span></span>
+                  <span><span class="viz-title" id="v-monthly">P&amp;L mensuel</span><span class="viz-sub">P&amp;L par mois et par activité, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-monthly" viewBox="0 0 520 250" role="img" aria-label="Carte de chaleur simulée du P&amp;L mensuel."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Gain</span><span><i class="k k-neg"></i>Perte</span><span><i class="k k-shade"></i>Plus foncé = plus élevé</span></div>
@@ -483,7 +483,7 @@
             <div class="viz-track" tabindex="0" role="group" aria-roledescription="carrousel" aria-labelledby="tier-tail">
               <figure class="viz" aria-labelledby="v-contrib">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-contrib">Contribution au risque</span><span class="viz-sub">Expected shortfall 97,5 % par sous-book, k€</span></span>
+                  <span><span class="viz-title" id="v-contrib">Contribution au risque</span><span class="viz-sub">Expected shortfall 97,5 % par sous-book, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-contrib" viewBox="0 0 520 250" role="img" aria-label="Contributions simulées à l'expected shortfall."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-risk"></i>Ajoute du risque</span><span><i class="k k-pos"></i>Réduit le risque</span></div>
@@ -491,7 +491,7 @@
               </figure>
               <figure class="viz" aria-labelledby="v-divers">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-divers">Effet de diversification</span><span class="viz-sub">VaR 95 % individuelles, puis diversifiée, k€</span></span>
+                  <span><span class="viz-title" id="v-divers">Effet de diversification</span><span class="viz-sub">VaR 99&nbsp;% individuelles, puis diversifiée, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-divers" viewBox="0 0 520 250" role="img" aria-label="Effet de diversification simulé."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-risk"></i>VaR individuelle</span><span><i class="k k-pos"></i>Diversification</span><span><i class="k k-tot"></i>VaR du périmètre</span></div>
@@ -499,7 +499,7 @@
               </figure>
               <figure class="viz" aria-labelledby="v-vega">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-vega">Vega par maturité</span><span class="viz-sub">Options, k€ par point de volatilité</span></span>
+                  <span><span class="viz-title" id="v-vega">Vega par maturité</span><span class="viz-sub">Options, M€ par point de volatilité</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-vega" viewBox="0 0 520 250" role="img" aria-label="Vega simulé par maturité."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-pos"></i>Long volatilité</span><span><i class="k k-neg"></i>Short volatilité</span></div>
@@ -507,7 +507,7 @@
               </figure>
               <figure class="viz" aria-labelledby="v-ret">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-ret">P&amp;L rapporté au risque</span><span class="viz-sub">P&amp;L YTD (vertical) et VaR 95 % (horizontal) par sous-book, k€</span></span>
+                  <span><span class="viz-title" id="v-ret">P&amp;L rapporté au risque</span><span class="viz-sub">P&amp;L YTD (vertical) et VaR 99&nbsp;% (horizontal) par sous-book, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-ret" viewBox="0 0 520 250" role="img" aria-label="P&amp;L simulé face à la VaR par sous-book."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-dot k-dot-tot"></i>Sous-book</span><span><i class="k k-ref"></i>P&amp;L / VaR du périmètre</span></div>
@@ -515,7 +515,7 @@
               </figure>
               <figure class="viz" aria-labelledby="v-pfe">
                 <figcaption class="viz-head">
-                  <span><span class="viz-title" id="v-pfe">Exposition future (PFE)</span><span class="viz-sub">Toutes activités · profil sur 24 mois, k€</span></span>
+                  <span><span class="viz-title" id="v-pfe">Exposition future (PFE)</span><span class="viz-sub">Toutes activités · profil sur 24 mois, M€</span></span>
                 </figcaption>
                 <div class="viz-plot"><svg id="chart-pfe" viewBox="0 0 520 250" role="img" aria-label="Profil simulé d'exposition future."></svg></div>
                 <div class="viz-legend" aria-hidden="true"><span><i class="k k-line-dark"></i>Exposition attendue (EE)</span><span><i class="k k-line2"></i>PFE 95 %</span></div>
@@ -729,7 +729,7 @@
     </div>
   </footer>
 
-  <script src="../assets/js/main.js?v=20261214a" defer></script>
-  <script src="../assets/js/charts.js?v=20261214a" defer></script>
+  <script src="../assets/js/main.js?v=20261214b" defer></script>
+  <script src="../assets/js/charts.js?v=20261214b" defer></script>
 </body>
 </html>

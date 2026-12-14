@@ -3,6 +3,8 @@
 // All data is simulated with seeded generators: every visitor first sees the same year, and the
 // "New scenario" button draws a fresh one (daily P&L, today's P&L explain and the stop-loss paths).
 // Every scope (desk, product, region) is a sum of the same eight sub-books, so all views reconcile.
+// Amounts are in EUR millions, for a book that earns a few hundred million euros a year.
+// VaR is historical, 99%, 1 day, on a 250-day window; alerts trigger at 90% of a limit.
 // Charts are drawn in pixel units (viewBox = rendered size) and redrawn on resize, so text stays legible.
 (function () {
   "use strict";
@@ -61,11 +63,15 @@
     return (v < 0 && Number(out.replace(/[^\d]/g, "")) !== 0 ? "−" : "") + out;
   }
   function signed(v, dec) { return (v < 0 ? "−" : v > 0 ? "+" : "") + num(Math.abs(v), dec); }
-  function eurK(v, withSign) {
-    var r = Math.round(v), s = r < 0 ? "−" : (withSign && r > 0 ? "+" : "");
-    var a = num(Math.abs(r));
-    return FR ? s + a + " k€" : s + "€" + a + "k";
+  // EUR millions: no decimal from 100m or for round figures, one from 1m, two below (trailing zero dropped).
+  function eur(v, withSign) {
+    var a = Math.abs(v), dec = a >= 99.95 || Math.abs(v - Math.round(v)) < 1e-9 ? 0 : a >= 0.995 ? 1 : 2;
+    if (dec === 2 && /0$/.test(a.toFixed(2))) dec = 1;
+    var r = Number(v.toFixed(dec)), s = r < 0 ? "−" : (withSign && r > 0 ? "+" : "");
+    var t = num(Math.abs(r), dec);
+    return FR ? s + t + " M€" : s + "€" + t + "m";
   }
+  function r1(v) { return Math.round(v * 10) / 10; }
   function pct(v, dec) { return FR ? num(v, dec) + " %" : num(v, dec) + "%"; }
   function path(pts) {
     return pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
@@ -176,17 +182,17 @@
   };
   var DESK_INDEX = { gp: 0, env: 1, oil: 2, frt: 3 };
   var USD = 1.08;   // EUR/USD used to report USD-priced positions in EUR
-  // Eight sub-books. s / m: daily P&L volatility and drift (EUR k); sh: shock probability;
-  // x: today's P&L explain (price, new trades, time, vol, FX, residual), EUR k; pos: last stop-loss example.
+  // Eight sub-books. s / m: daily P&L volatility and drift (EUR m); sh: shock probability;
+  // x: today's P&L explain (price, new trades, time, vol, FX, residual), EUR m; pos: last stop-loss example.
   var BOOKS = [
-    { desk: "gp", product: "gas", region: "nwe", s: 16, m: 1.9, sh: .02, x: [31, 6, -3, 4, 0, 1], pos: { dir: 1, qty: 50000, u: "MWh", px: "€/MWh", p0: 35, stop: .08, seed: 4, name: L("gas", "gaz") } },
-    { desk: "gp", product: "gas", region: "se", s: 8, m: .8, sh: .02, x: [12, 3, -1, 2, 0, 0], pos: { dir: 1, qty: 30000, u: "MWh", px: "€/MWh", p0: 37, stop: .08, seed: 17, name: L("gas", "gaz") } },
-    { desk: "gp", product: "pwr", region: "nwe", s: 10, m: .35, sh: .02, x: [-9, 4, -1, 1, 0, 0], pos: { dir: -1, qty: 10000, u: "MWh", px: "€/MWh", p0: 85, stop: .06, seed: 25, name: L("power", "électricité") } },
-    { desk: "env", product: "eua", region: "nwe", s: 8, m: .6, sh: .02, x: [7, 0, 0, 0, 0, 0], pos: { dir: 1, qty: 15000, u: "t", px: "€/t", p0: 72, stop: .07, seed: 26, name: "EUA" } },
-    { desk: "env", product: "go", region: "se", s: 3, m: .2, sh: .01, x: [2, 1, 0, 0, 0, 0], pos: { dir: 1, qty: 150000, u: "MWh", px: "€/MWh", p0: 0.8, stop: .15, seed: 27, name: "GO" } },
-    { desk: "oil", product: "fo", region: "me", s: 12, m: .8, sh: .03, x: [9, 0, -1, 1, -3, 0], pos: { dir: -1, qty: 4000, u: "t", px: "$/t", p0: 450, stop: .06, usd: true, seed: 48, name: L("fuel oil", "fioul") } },
-    { desk: "oil", product: "bio", region: "nwe", s: 6, m: -.05, sh: .02, x: [-4, 2, 0, 0, -1, 0], pos: { dir: 1, qty: 800, u: "t", px: "$/t", p0: 1900, stop: .06, usd: true, seed: 49, name: L("biofuels", "biocarburants") } },
-    { desk: "frt", product: "ffa", region: "me", s: 7, m: .4, sh: .02, x: [3, 0, 0, 0, -1, 0], pos: { dir: 1, qty: 60000, u: "t", px: "$/t", p0: 15, stop: .10, usd: true, seed: 51, name: "FFA" } }
+    { desk: "gp", product: "gas", region: "nwe", s: 3.2, m: 1, sh: .02, x: [6.2, 1.2, -0.6, 0.8, 0, 0.2], pos: { dir: 1, qty: 2000000, u: "MWh", px: "€/MWh", p0: 35, stop: .08, seed: 4, name: L("gas", "gaz") } },
+    { desk: "gp", product: "gas", region: "se", s: 1.6, m: .44, sh: .02, x: [2.4, 0.6, -0.2, 0.4, 0, 0], pos: { dir: 1, qty: 1200000, u: "MWh", px: "€/MWh", p0: 37, stop: .08, seed: 17, name: L("gas", "gaz") } },
+    { desk: "gp", product: "pwr", region: "nwe", s: 2, m: .3, sh: .02, x: [-1.8, 0.8, -0.2, 0.2, 0, 0], pos: { dir: -1, qty: 400000, u: "MWh", px: "€/MWh", p0: 85, stop: .06, seed: 25, name: L("power", "électricité") } },
+    { desk: "env", product: "eua", region: "nwe", s: 1.6, m: .32, sh: .02, x: [1.4, 0, 0, 0, 0, 0], pos: { dir: 1, qty: 600000, u: "t", px: "€/t", p0: 72, stop: .07, seed: 26, name: "EUA" } },
+    { desk: "env", product: "go", region: "se", s: 0.6, m: .1, sh: .01, x: [0.4, 0.2, 0, 0, 0, 0], pos: { dir: 1, qty: 6000000, u: "MWh", px: "€/MWh", p0: 0.8, stop: .15, seed: 27, name: "GO" } },
+    { desk: "oil", product: "fo", region: "me", s: 2.4, m: .36, sh: .03, x: [1.8, 0, -0.2, 0.2, -0.6, 0], pos: { dir: -1, qty: 160000, u: "t", px: "$/t", p0: 450, stop: .06, usd: true, seed: 48, name: L("fuel oil", "fioul") } },
+    { desk: "oil", product: "bio", region: "nwe", s: 1.2, m: -.01, sh: .02, x: [-0.8, 0.4, 0, 0, -0.2, 0], pos: { dir: 1, qty: 32000, u: "t", px: "$/t", p0: 1900, stop: .06, usd: true, seed: 49, name: L("biofuels", "biocarburants") } },
+    { desk: "frt", product: "ffa", region: "me", s: 1.4, m: .24, sh: .02, x: [0.6, 0, 0, 0, -0.2, 0], pos: { dir: 1, qty: 2400000, u: "t", px: "$/t", p0: 15, stop: .10, usd: true, seed: 51, name: "FFA" } }
   ];
   var DAYS = 250;
   BOOKS.forEach(function (b) { b.x0 = b.x.slice(); b.pos.cur = b.pos.seed; });
@@ -194,15 +200,15 @@
   function drawExplain(b, r) {
     var s = b.s, sg = r() < 0.5 ? -1 : 1;
     return [
-      sg * Math.round(s * (0.5 + 1.1 * Math.abs(normal(r)))),
-      Math.round(s * (0.05 + 0.2 * r())),
-      -Math.round(s * 0.12 * r()),
-      b.x0[3] ? Math.round(s * 0.15 * normal(r)) : 0,
-      b.pos.usd ? Math.round(s * 0.15 * normal(r)) : 0,
-      s >= 10 && r() < 0.4 ? (r() < 0.5 ? -1 : 1) : 0
+      sg * r1(s * (0.5 + 1.1 * Math.abs(normal(r)))),
+      r1(s * (0.05 + 0.2 * r())),
+      -r1(s * 0.12 * r()),
+      b.x0[3] ? r1(s * 0.15 * normal(r)) : 0,
+      b.pos.usd ? r1(s * 0.15 * normal(r)) : 0,
+      s >= 2 && r() < 0.4 ? (r() < 0.5 ? -0.2 : 0.2) : 0
     ];
   }
-  // Every scope keeps a readable explain: a total of at least 3k and a residual under 10% of it.
+  // Every scope keeps a readable explain: a total of at least EUR 0.6m and a residual under 10% of it.
   function tidyExplain() {
     var groups = [BOOKS];
     Object.keys(DIMS).forEach(function (dim) {
@@ -210,7 +216,7 @@
     });
     return groups.every(function (g) {
       var tot = sum(g.map(function (b) { return sum(b.x); })), res = sum(g.map(function (b) { return b.x[5]; }));
-      return Math.abs(tot) >= 3 && Math.abs(res) * 10 <= Math.abs(tot);
+      return Math.abs(tot) >= 0.6 && Math.abs(res) * 10 <= Math.abs(tot);
     });
   }
   // Extra simulated data for the twenty views: exposures, ladders, vega, price checks, and entity-wide credit,
@@ -232,23 +238,23 @@
       b.vega = b.x0[3] ? [0, 1, 2, 3, 4, 5].map(function (j) { var sg = j < 2 ? -1 : 1; if (r() < 0.2) sg = -sg; return sg * b.s * 0.1 * (0.4 + r()); }) : null;
       b.ipv = [0, 1, 2, 3, 4, 5].map(function () { var v = normal(r) * b.s * 0.05; if (r() < 0.07) v += (r() < 0.5 ? -1 : 1) * b.s * 0.45; return v; });
     });
-    var ratings = ["AA−", "A+", "A", "A−", "BBB+", "BBB", "BBB−", "BB+"], lims = [6000, 5000, 5000, 4000, 3000, 3000, 2000, 1500], hot = Math.floor(r() * 8);
+    var ratings = ["AA−", "A+", "A", "A−", "BBB+", "BBB", "BBB−", "BB+"], lims = [300, 250, 200, 150, 120, 100, 75, 50], hot = Math.floor(r() * 8);
     ENT.credit = ratings.map(function (rt, i) {
-      var u = i === hot ? 0.83 + 0.12 * r() : 0.2 + 0.55 * r();   // one counterparty close to its limit
-      return { name: "ABCDEFGH".charAt(i), rating: rt, limit: lims[i], expo: Math.round(lims[i] * u / 10) * 10 };
+      var u = i === hot ? 0.91 + 0.07 * r() : 0.2 + 0.55 * r();   // one counterparty on alert, close to its limit
+      return { name: "ABCDEFGH".charAt(i), rating: rt, limit: lims[i], expo: Math.round(lims[i] * u) };
     }).sort(function (a, b) { return b.expo - a.expo; });
-    var a = 950 + 350 * r(), kp = 2.1 + 0.3 * r(), m, d;
+    var a = 140 + 50 * r(), kp = 2.1 + 0.3 * r(), m, d;
     ENT.pfe = [];
     for (m = 0; m <= 24; m++) { var ee = a * Math.sqrt(m / 6 + 0.12) * (1 - m / 30); ENT.pfe.push([ee, ee * kp]); }
-    var h = 11 + 3 * r(), nd = 4.2 + 1.3 * r();
+    var h = 1100 + 300 * r(), nd = 420 + 130 * r();
     ENT.liq = [];
-    for (d = 0; d < 60; d++) { h += 0.28 * normal(r); nd = Math.max(2.8, nd + 0.12 * normal(r)); h = Math.max(nd * 1.35, h); ENT.liq.push([h, nd]); }
+    for (d = 0; d < 60; d++) { h += 28 * normal(r); nd = Math.max(280, nd + 12 * normal(r)); h = Math.max(nd * 1.35, h); ENT.liq.push([h, nd]); }
     ENT.recon = [];
     for (d = 0; d < 20; d++) {
-      var br = Math.max(0, Math.round(2.2 + 1.8 * normal(r))), op = d >= 17 ? Math.round(br * r()) : (r() < 0.1 ? Math.min(br, 1) : 0);
-      ENT.recon.push({ tot: 280 + Math.round(160 * r()), res: br - op, open: op });
+      var br = Math.max(0, Math.round(5 + 3.5 * normal(r))), op = d >= 17 ? Math.round(br * r()) : (r() < 0.1 ? Math.min(br, 1) : 0);
+      ENT.recon.push({ tot: 1200 + Math.round(800 * r()), res: br - op, open: op });
     }
-    ENT.conf = [38 + Math.round(30 * r()), 6 + Math.round(10 * r()), 1 + Math.round(4 * r()), Math.round(2.4 * r())];
+    ENT.conf = [120 + Math.round(90 * r()), 18 + Math.round(30 * r()), 3 + Math.round(10 * r()), Math.round(5 * r())];
   }
   function simulate(seed, fresh) {
     // One common factor per desk, so sub-books of the same desk move together (diversification shows across desks).
@@ -260,6 +266,17 @@
         var x = b.m + b.s * (0.6 * f[DESK_INDEX[b.desk]] + 0.8 * normal(r));
         if (r() < b.sh) x -= b.s * (2.5 + 2 * r());
         b.daily.push(x);
+      });
+    }
+    // The year before, from its own random stream: the 250-day VaR window needs it from the first day.
+    var rh = rng(seed * 31 + 11);
+    BOOKS.forEach(function (b) { b.hist = []; });
+    for (t = 0; t < DAYS; t++) {
+      var fh = [normal(rh), normal(rh), normal(rh), normal(rh)];
+      BOOKS.forEach(function (b) {
+        var x = b.m + b.s * (0.6 * fh[DESK_INDEX[b.desk]] + 0.8 * normal(rh));
+        if (rh() < b.sh) x -= b.s * (2.5 + 2 * rh());
+        b.hist.push(x);
       });
     }
     if (fresh) {
@@ -279,15 +296,24 @@
     BOOKS.forEach(function (b) { b.daily[DAYS - 1] = sum(b.x); });
     extras(seed, fresh);
   }
-  simulate(195, false);
+  simulate(4, false);
+  function qtyText(p) {
+    var q = p.qty, u = p.u, big = { MWh: ["TWh", "GWh"], t: ["Mt", "kt"] }[u];
+    if (big && q >= 1e6) { q /= 1e6; u = big[0]; } else if (big && q >= 1e3) { q /= 1e3; u = big[1]; }
+    return num(q, q % 1 ? 1 : 0) + " " + u;
+  }
   function notional(b) { return b.pos.qty * b.pos.p0 / (b.pos.usd ? USD : 1); }
   function scopeOf(dim, key) {
     var books = BOOKS.filter(function (b) { return !dim || b[dim] === key; });
     var daily = [];
-    for (var t = 0; t < DAYS; t++) daily.push(sum(books.map(function (b) { return b.daily[t]; })));
+    var hist = [];
+    for (var t = 0; t < DAYS; t++) {
+      daily.push(sum(books.map(function (b) { return b.daily[t]; })));
+      hist.push(sum(books.map(function (b) { return b.hist[t]; })));
+    }
     var x = [0, 1, 2, 3, 4, 5].map(function (i) { return sum(books.map(function (b) { return b.x[i]; })); });
     var big = books.slice().sort(function (a, b) { return notional(b) - notional(a); })[0];
-    return { books: books, daily: daily, x: x, pos: big.pos, ytd: sum(daily) };
+    return { books: books, daily: daily, hist: hist, x: x, pos: big.pos, ytd: sum(daily) };
   }
   var SCOPE = scopeOf(null);
   var CUR = { dim: null, key: null };   // current scope of the dashboard
@@ -329,7 +355,7 @@
     var ddG = el(svg, "g", { opacity: 0 });
     if (dd < 0) {
       el(ddG, "rect", { x: x(ddFrom), y: T, width: Math.max(2, x(ddTo) - x(ddFrom)), height: H - T - B, "class": "dd-band" });
-      var mid = (x(ddFrom) + x(ddTo)) / 2, ddText = L("Max drawdown ", "Drawdown max ") + eurK(dd);
+      var mid = (x(ddFrom) + x(ddTo)) / 2, ddText = L("Max drawdown ", "Drawdown max ") + eur(dd);
       if (mid < Lm + 80) label(ddG, x(ddFrom), T - 8, ddText, "note", "start");
       else if (mid > W - R - 80) label(ddG, x(ddTo), T - 8, ddText, "note", "end");
       else label(ddG, mid, T - 8, ddText, "note");
@@ -347,18 +373,18 @@
       line.setAttribute("d", d);
       area.setAttribute("d", d + " L" + x(k).toFixed(1) + " " + y(0).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(0).toFixed(1) + " Z");
       dot.setAttribute("cx", x(k)); dot.setAttribute("cy", y(cum[k]));
-      setStat(card, "total", eurK(cum[k], true));
+      setStat(card, "total", eur(cum[k], true));
     }, function () {
       tween(500, instant, live, function (e) { ddG.setAttribute("opacity", e); });
-      setStat(card, "dd", eurK(dd));
+      setStat(card, "dd", eur(dd));
       setStat(card, "hit", pct(hit, 0));
       svg.setAttribute("aria-label", L(
-        "Simulated cumulative P&L over one year: " + eurK(cum[n - 1], true) + ", maximum drawdown " + eurK(dd) + ", " + pct(hit, 0) + " winning days.",
-        "P&L cumulé simulé sur un an : " + eurK(cum[n - 1], true) + ", drawdown maximal " + eurK(dd) + ", " + pct(hit, 0) + " de jours gagnants."));
+        "Simulated cumulative P&L over one year: " + eur(cum[n - 1], true) + ", maximum drawdown " + eur(dd) + ", " + pct(hit, 0) + " winning days.",
+        "P&L cumulé simulé sur un an : " + eur(cum[n - 1], true) + ", drawdown maximal " + eur(dd) + ", " + pct(hit, 0) + " de jours gagnants."));
       svg.__ready = true;
     });
     lineHover(svg, { W: W, H: H, L: Lm, R: R, T: T, B: B }, n, x, function (i) { return y(cum[i]); }, function (i) {
-      return [L("Day ", "Jour ") + (i + 1), eurK(cum[i], true)];
+      return [L("Day ", "Jour ") + (i + 1), eur(cum[i], true)];
     });
   }
 
@@ -372,7 +398,7 @@
     var nb = Math.max(1, Math.round((hi - lo) / bin)), counts = [];
     for (var i = 0; i < nb; i++) counts.push(0);
     D.forEach(function (v) { counts[Math.min(nb - 1, Math.floor((v - lo) / bin))]++; });
-    var q95 = quantile(D, 0.05), q99 = quantile(D, 0.01), q975 = quantile(D, 0.025);
+    var q99 = quantile(D, 0.01), q975 = quantile(D, 0.025);
     var tail = D.filter(function (v) { return v <= q975; });
     var es = sum(tail) / tail.length;
     var cd = domain(0, Math.max.apply(null, counts), 5); cd.step = Math.max(1, cd.step); cd.hi = Math.ceil(cd.hi / cd.step) * cd.step;
@@ -390,7 +416,7 @@
     ticks(xd).forEach(function (t) { if (t >= lo && t <= hi) label(svg, x(t), H - 6, num(t, xd.dec), "axis"); });
     var bars = counts.map(function (cn, j) {
       var a = lo + j * bin;
-      return { h: cn, x: x(a) + (slot - bw) / 2, a: a, p: el(svg, "path", { "class": a + bin / 2 < q95 ? "bar tail" : "bar" }) };
+      return { h: cn, x: x(a) + (slot - bw) / 2, a: a, p: el(svg, "path", { "class": a + bin / 2 < q99 ? "bar tail" : "bar" }) };
     });
     // Two label rows above the plot, each label to the right of its line, so they never collide
     // with each other, with the axis or with the left edge, whatever the scope.
@@ -402,9 +428,8 @@
       return gg;
     }
     var P = FR ? " % " : "% ";
-    var l95 = vline(q95, "VaR 95" + P + signed(Math.round(q95)), 0);
-    var l99 = vline(q99, "VaR 99" + P + signed(Math.round(q99)), 1);
-    ["v95", "v99", "es"].forEach(function (k) { setStat(card, k, "—"); });
+    var l99 = vline(q99, "VaR 99" + P + signed(q99, 1), 0);
+    ["v99", "es", "worst"].forEach(function (k) { setStat(card, k, "—"); });
 
     tween(1500, instant, live, function (e, raw) {
       bars.forEach(function (b, j) {
@@ -412,20 +437,20 @@
         b.p.setAttribute("d", barD(b.x, y(b.h * p), y(0), bw, 3, 0));
       });
     }, function () {
-      tween(600, instant, live, function (e) { l95.setAttribute("opacity", e); l99.setAttribute("opacity", e); });
-      setStat(card, "v95", eurK(-q95));
-      setStat(card, "v99", eurK(-q99));
-      setStat(card, "es", eurK(-es));
+      tween(600, instant, live, function (e) { l99.setAttribute("opacity", e); });
+      setStat(card, "v99", eur(-q99));
+      setStat(card, "es", eur(-es));
+      setStat(card, "worst", eur(mn, true));
       svg.setAttribute("aria-label", L(
-        "Simulated distribution of 250 daily P&L figures. VaR 95% " + eurK(-q95) + ", VaR 99% " + eurK(-q99) + ", expected shortfall 97.5% " + eurK(-es) + ".",
-        "Distribution simulée de 250 P&L journaliers. VaR 95 % " + eurK(-q95) + ", VaR 99 % " + eurK(-q99) + ", expected shortfall 97,5 % " + eurK(-es) + "."));
+        "Simulated distribution of 250 daily P&L figures. 1-day VaR 99% " + eur(-q99) + ", expected shortfall 97.5% " + eur(-es) + ", worst day " + eur(mn, true) + ".",
+        "Distribution simulée de 250 P&L journaliers. VaR 99 % à 1 jour " + eur(-q99) + ", expected shortfall 97,5 % " + eur(-es) + ", pire journée " + eur(mn, true) + "."));
       svg.__ready = true;
     });
     barHover(svg, { W: W, H: H, T: T, B: B }, bars.map(function (b) {
       var days = b.h + (FR ? (b.h > 1 ? " jours" : " jour") : (b.h === 1 ? " day" : " days"));
       return {
         x: x(b.a), w: slot, tipY: function () { return y(b.h); },
-        title: signed(b.a, binDec) + L(" to ", " à ") + signed(b.a + bin, binDec) + L("k", " k€"),
+        title: signed(b.a, binDec) + L(" to ", " à ") + signed(b.a + bin, binDec) + L("m", " M€"),
         value: days
       };
     }));
@@ -448,8 +473,8 @@
     var p = stopPath(pos), entry = p[e], stop = entry - pos.dir * pos.stop * pos.p0, xi = N - 1;
     for (var t = e + 1; t < N; t++) { if (pos.dir * (p[t] - stop) <= 0) { xi = t; break; } }
     var fx = pos.usd ? USD : 1;
-    var realised = pos.dir * (stop - entry) * pos.qty / fx / 1000;
-    var avoided = pos.dir * (stop - p[N - 1]) * pos.qty / fx / 1000;
+    var realised = pos.dir * (stop - entry) * pos.qty / fx / 1e6;
+    var avoided = pos.dir * (stop - p[N - 1]) * pos.qty / fx / 1e6;
     var stopPct = (stop / entry - 1) * 100;
     var dm = domain(Math.min.apply(null, p), Math.max.apply(null, p), 5);
     function x(i) { return Lm + i / (N - 1) * (W - Lm - R); }
@@ -457,7 +482,7 @@
     var pd = pos.p0 < 5 ? 3 : 2;
 
     var sub = card.querySelector("[data-sub]");
-    if (sub) sub.textContent = (pos.dir > 0 ? L("Long ", "Long ") : L("Short ", "Short ")) + num(pos.qty) + " " + pos.u + " " + pos.name + ", " + pos.px;
+    if (sub) sub.textContent = (pos.dir > 0 ? L("Long ", "Long ") : L("Short ", "Short ")) + qtyText(pos) + " " + pos.name + ", " + pos.px;
 
     clear(svg);
     ticks(dm).forEach(function (g) {
@@ -491,12 +516,12 @@
       before.setAttribute("d", path(main));
       after.setAttribute("d", rest.length ? path(rest) : "");
       if (k >= e) { mEntry.setAttribute("r", 4.5); held.setAttribute("width", x(Math.min(k, xi)) - x(e)); }
-      if (k >= xi) { mExit.setAttribute("r", 4.5); setStat(card, "realised", eurK(realised, true)); }
+      if (k >= xi) { mExit.setAttribute("r", 4.5); setStat(card, "realised", eur(realised, true)); }
     }, function () {
-      setStat(card, "avoided", eurK(avoided));
+      setStat(card, "avoided", eur(avoided));
       svg.setAttribute("aria-label", L(
-        "Simulated " + (pos.dir > 0 ? "long" : "short") + " position of " + num(pos.qty) + " " + pos.u + " " + pos.name + ", entry " + num(entry, pd) + ", stop " + num(stop, pd) + " hit on day " + xi + ". Realised " + eurK(realised, true) + ", loss avoided " + eurK(avoided) + ".",
-        "Position " + (pos.dir > 0 ? "longue" : "courte") + " simulée de " + num(pos.qty) + " " + pos.u + " " + pos.name + ", entrée " + num(entry, pd) + ", stop " + num(stop, pd) + " touché au jour " + xi + ". Réalisé " + eurK(realised, true) + ", perte évitée " + eurK(avoided) + "."));
+        "Simulated " + (pos.dir > 0 ? "long" : "short") + " position of " + qtyText(pos) + " " + pos.name + ", entry " + num(entry, pd) + ", stop " + num(stop, pd) + " hit on day " + xi + ". Realised " + eur(realised, true) + ", loss avoided " + eur(avoided) + ".",
+        "Position " + (pos.dir > 0 ? "longue" : "courte") + " simulée de " + qtyText(pos) + " " + pos.name + ", entrée " + num(entry, pd) + ", stop " + num(stop, pd) + " touché au jour " + xi + ". Réalisé " + eur(realised, true) + ", perte évitée " + eur(avoided) + "."));
       svg.__ready = true;
     });
     lineHover(svg, { W: W, H: H, L: Lm, R: R, T: T, B: B }, N, x, function (i) { return y(p[i]); }, function (i) {
@@ -517,6 +542,8 @@
     items.forEach(function (it) { run += it[1]; levels.push(run); });
     var mn = Math.min.apply(null, levels), mx = Math.max.apply(null, levels), pad = (mx - mn || 1) * 0.12;
     var dm = domain(Math.min(0, mn - (mn < 0 ? pad : 0)), Math.max(0, mx + pad), 5);
+    // Room for the value label under the lowest bar: one more step if it would reach the driver names.
+    if (mn < 0 && T + (1 - (mn - dm.lo) / (dm.hi - dm.lo)) * (H - T - B) > H - B - 16) dm.lo -= dm.step;
     var slots = items.length + 1, slot = (W - Lm - R) / slots, bw = Math.min(24, slot * 0.6);
     function y(v) { return T + (1 - (v - dm.lo) / (dm.hi - dm.lo)) * (H - T - B); }
     function xs(i) { return Lm + i * slot + (slot - bw) / 2; }
@@ -537,7 +564,7 @@
         name: it[0].replace("\n", " "), from: from, to: to, v: v, total: isTotal,
         p: el(svg, "path", { "class": isTotal ? "b-total" : v >= 0 ? "b-pos" : "b-neg" }),
         c: !isTotal ? el(svg, "line", { x1: xs(i) + bw, x2: xs(i + 1), y1: y(to), y2: y(to), "class": "connector", opacity: 0 }) : null,
-        t: label(svg, xs(i) + bw / 2, 0, v === 0 ? "0" : signed(v), isTotal ? "note strong" : "note")
+        t: label(svg, xs(i) + bw / 2, 0, v === 0 ? "0" : signed(v, 1), isTotal ? "note strong" : "note")
       };
       sh.t.setAttribute("opacity", 0);
       shapes.push(sh);
@@ -560,17 +587,17 @@
         }
       });
     }, function () {
-      setStat(card, "day", eurK(total, true));
+      setStat(card, "day", eur(total, true));
       setStat(card, "explained", total ? pct((1 - Math.abs(res) / Math.abs(total)) * 100, 1) : "—");
-      setStat(card, "residual", eurK(res, true));
-      svg.setAttribute("aria-label", L("Simulated P&L explain, EUR thousands: ", "Analyse du P&L simulée, en milliers d'euros : ") +
-        items.map(function (it) { return it[0].replace("\n", " ") + " " + signed(it[1]); }).join(", ") + ", total " + signed(total) + ".");
+      setStat(card, "residual", eur(res, true));
+      svg.setAttribute("aria-label", L("Simulated P&L explain, EUR millions: ", "Analyse du P&L simulée, en millions d'euros : ") +
+        items.map(function (it) { return it[0].replace("\n", " ") + " " + signed(it[1], 1); }).join(", ") + ", total " + signed(total, 1) + ".");
       svg.__ready = true;
     });
     barHover(svg, { W: W, H: H, T: T, B: B }, shapes.map(function (sh, i) {
       return {
         x: Lm + i * slot, w: slot, tipY: function () { return y(Math.max(sh.from, sh.to)); },
-        title: sh.name, value: eurK(sh.v, true)
+        title: sh.name, value: eur(sh.v, true)
       };
     }));
   }
@@ -589,22 +616,17 @@
   var MONTHS = FR ? ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
     : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var TEN8 = ["M+1", "M+2", "M+3", "Q+1", "Q+2", "Q+3", "Cal+1", "Cal+2"], TEN6 = ["M+1", "M+2", "Q+1", "Q+2", "Cal+1", "Cal+2"];
-  var KE = L("EUR k", "k€");
   function sd(a) { var m = sum(a) / a.length; return Math.sqrt(sum(a.map(function (v) { return (v - m) * (v - m); })) / a.length); }
   function niceCeil(v) { var st = niceStep(Math.abs(v) || 1, 10); return Math.ceil(Math.abs(v) / st - 1e-9) * st; }
-  function var95(a) { return -quantile(a, 0.05); }
-  function eurKs(v, withSign) {   // one decimal below 10k, so small books do not read as zero
-    if (Math.abs(v) >= 9.95) return eurK(v, withSign);
-    var s = withSign ? signed(v, 1) : num(v, 1);
-    return FR ? s + " k€" : (s.charAt(0) === "−" || s.charAt(0) === "+" ? s.charAt(0) + "€" + s.slice(1) : "€" + s) + "k";
-  }
-  function eurM(v) { return FR ? num(v, 1) + " M€" : "€" + num(v, 1) + "m"; }
+  function var99(a) { return -quantile(a, 0.01); }
   function seriesOf(books) { var d = []; for (var t = 0; t < DAYS; t++) d.push(sum(books.map(function (b) { return b.daily[t]; }))); return d; }
   // Limits and risk figures of the current scope, computed once per scope and scenario.
   function risk() {
     if (SCOPE.risk) return SCOPE.risk;
-    var D = SCOPE.daily, bk = SCOPE.books, rv = [];
-    for (var t = 60; t < DAYS; t++) rv.push(var95(D.slice(t - 60, t)));
+    // 250-day historical VaR 99%: rv[i] is the VaR at the end of day i, prev[i] the one of the day before.
+    var D = SCOPE.daily, bk = SCOPE.books, all = SCOPE.hist.concat(D), w = [];
+    for (var t = 0; t <= DAYS; t++) w.push(var99(all.slice(t, t + DAYS)));
+    var rv = w.slice(1), prev = w.slice(0, DAYS);
     var lad = TEN8.map(function (_, j) { return sum(bk.map(function (b) { return b.ladder[j]; })); });
     var net = sum(lad), gross = sum(lad.map(Math.abs));
     var stress = STRESS.map(function (s) { return [s[0], sum(bk.map(function (b) { return b.delta * (s[1][b.product] || 0); }))]; });
@@ -612,9 +634,9 @@
     var m = D.slice(DAYS - 21), cum = 0, peak = 0, mdd = 0;
     m.forEach(function (v) { cum += v; peak = Math.max(peak, cum); mdd = Math.max(mdd, peak - cum); });
     SCOPE.risk = {
-      rv: rv, varLim: niceCeil(Math.max.apply(null, rv) * 1.04), lad: lad, net: net, gross: gross,
+      rv: rv, prev: prev, varLim: niceCeil(Math.max.apply(null, rv) * 1.04), lad: lad, net: net, gross: gross,
       posLim: niceCeil(Math.max(gross * 0.75, Math.abs(net) * 1.1)), stress: stress, worst: worst,
-      stressLim: niceCeil(Math.max(-worst * 1.2, 5)), mdd: mdd, stopLim: niceCeil(sd(D) * Math.sqrt(21) * 1.1)
+      stressLim: niceCeil(Math.max(-worst * 1.2, 1)), mdd: mdd, stopLim: niceCeil(sd(D) * Math.sqrt(21) * 1.1)
     };
     return SCOPE.risk;
   }
@@ -785,32 +807,30 @@
   // ---------- 05. VaR against its limit ----------
   function drawVarLimit(card, svg, instant) {
     var k = risk(), rv = k.rv, n = rv.length, today = rv[n - 1];
-    setStat(card, "vl-today", eurK(today));
-    setStat(card, "vl-limit", eurK(k.varLim));
+    setStat(card, "vl-today", eur(today));
+    setStat(card, "vl-limit", eur(k.varLim));
     setStat(card, "vl-use", pct(today / k.varLim * 100, 0));
     drawLines(card, svg, instant, {
       series: [{ pts: rv, cls: "line", area: "area" }], zero: true,
-      refs: [{ v: k.varLim, cls: "limit-line" }, { v: k.varLim * 0.8, cls: "alert-line" }],
-      xl: [[0, L("D−190", "J−190")], [95, L("D−95", "J−95")], [n - 1, L("Today", "Aujourd'hui")]],
-      tip: function (i) { return [L("Day ", "Jour ") + (i + 61), eurK(rv[i]) + " · " + pct(rv[i] / k.varLim * 100, 0)]; },
-      aria: L("Simulated 1-day VaR 95% over 190 days against a limit of ", "VaR 95 % à 1 jour simulée sur 190 jours face à une limite de ") + eurK(k.varLim) + L(". Today ", ". Aujourd'hui ") + eurK(today) + "."
+      refs: [{ v: k.varLim, cls: "limit-line" }, { v: k.varLim * 0.9, cls: "alert-line" }],
+      xl: [[31, L("Q1", "T1")], [93, L("Q2", "T2")], [156, L("Q3", "T3")], [218, L("Q4", "T4")]],
+      tip: function (i) { return [L("Day ", "Jour ") + (i + 1), eur(rv[i]) + " · " + pct(rv[i] / k.varLim * 100, 0)]; },
+      aria: L("Simulated 1-day VaR 99% over 250 days against a limit of ", "VaR 99 % à 1 jour simulée sur 250 jours face à une limite de ") + eur(k.varLim) + L(". Today ", ". Aujourd'hui ") + eur(today) + "."
     });
   }
 
   // ---------- 06. VaR backtesting ----------
   function drawBacktest(card, svg, instant) {
-    var live = alive(svg), k = risk(), rv = k.rv, D = SCOPE.daily.slice(60), n = D.length;
+    var live = alive(svg), k = risk(), rv = k.prev, D = SCOPE.daily, n = D.length;
     var s = size(svg, 0.5, 210, 260), W = s.W, H = s.H, Lm = 42, R = 10, T = 14, B = 24;
-    var exc = D.map(function (v, i) { return v < -rv[i]; }), ne = exc.filter(Boolean).length, expd = n * 0.05;
+    var exc = D.map(function (v, i) { return v < -rv[i]; }), ne = exc.filter(Boolean).length, expd = n * 0.01;
     var dm = domain(Math.min(Math.min.apply(null, D), -Math.max.apply(null, rv)), Math.max.apply(null, D), 5);
     var slot = (W - Lm - R) / n, bw = Math.max(1, slot - 0.8);
     function x(i) { return Lm + i * slot; }
     function y(v) { return T + (1 - (v - dm.lo) / (dm.hi - dm.lo)) * (H - T - B); }
     clear(svg);
     yGrid(svg, dm, Lm, W, R, y);
-    [[0, L("D−190", "J−190"), "start"], [95, L("D−95", "J−95"), "middle"], [n - 1, L("Today", "Aujourd'hui"), "end"]].forEach(function (p) {
-      label(svg, p[2] === "end" ? x(p[0]) + bw : x(p[0]), H - 6, p[1], "axis", p[2]);
-    });
+    (FR ? ["T1", "T2", "T3", "T4"] : ["Q1", "Q2", "Q3", "Q4"]).forEach(function (q, i) { label(svg, x((i + 0.5) * n / 4), H - 6, q, "axis"); });
     var bars = D.map(function (v, i) { return el(svg, "path", { "class": exc[i] ? "b-neg" : "bar-muted" }); });
     var line = el(svg, "path", { "class": "line-dark" });
     setStat(card, "bt-exc", String(ne));
@@ -824,23 +844,23 @@
       }
       line.setAttribute("d", path(pts));
     }, function () {
-      finish(svg, L("Simulated backtesting over 190 days: ", "Backtesting simulé sur 190 jours : ") + ne + L(" exceptions for ", " exceptions pour ") + num(expd, 1) + L(" expected.", " attendues."));
+      finish(svg, L("Simulated backtesting of the 1-day VaR 99% over 250 days: ", "Backtesting simulé de la VaR 99 % à 1 jour sur 250 jours : ") + ne + L(" exceptions for ", " exceptions pour ") + num(expd, 1) + L(" expected.", " attendues."));
     });
     lineHover(svg, { W: W, H: H, L: Lm, R: R, T: T, B: B }, n, function (i) { return x(i) + bw / 2; }, function (i) { return y(D[i]); }, function (i) {
-      return [L("Day ", "Jour ") + (i + 61) + (exc[i] ? L(" · exception", " · exception") : ""), "P&L " + eurK(D[i], true) + " · VaR " + eurK(rv[i])];
+      return [L("Day ", "Jour ") + (i + 1) + (exc[i] ? L(" · exception", " · exception") : ""), "P&L " + eur(D[i], true) + " · VaR " + eur(rv[i])];
     });
   }
 
   // ---------- 07. stress tests ----------
   function drawStress(card, svg, instant) {
     var k = risk();
-    setStat(card, "st-worst", eurK(k.worst, true));
-    setStat(card, "st-limit", eurK(-k.stressLim));
+    setStat(card, "st-worst", eur(k.worst, true));
+    setStat(card, "st-limit", eur(-k.stressLim));
     setStat(card, "st-use", pct(Math.max(0, -k.worst) / k.stressLim * 100, 0));
     drawHBars(card, svg, instant, {
-      rows: k.stress.map(function (s) { return { label: s[0], v: s[1], cls: s[1] >= 0 ? "b-pos" : "b-neg", value: eurKs(s[1], true), strong: s[1] === k.worst }; }),
+      rows: k.stress.map(function (s) { return { label: s[0], v: s[1], cls: s[1] >= 0 ? "b-pos" : "b-neg", value: eur(s[1], true), strong: s[1] === k.worst }; }),
       refs: [{ v: -k.stressLim, cls: "limit-line" }],
-      aria: L("Simulated stress tests. Worst scenario ", "Stress tests simulés. Pire scénario ") + eurK(k.worst, true) + L(", stress limit ", ", limite de stress ") + eurK(-k.stressLim) + "."
+      aria: L("Simulated stress tests. Worst scenario ", "Stress tests simulés. Pire scénario ") + eur(k.worst, true) + L(", stress limit ", ", limite de stress ") + eur(-k.stressLim) + "."
     });
   }
 
@@ -848,12 +868,12 @@
   function drawUsage(card, svg, instant) {
     var k = risk(), warn = 0, breach = 0, top = 0;
     var rows = [
-      [L("VaR 95%", "VaR 95 %"), k.rv[k.rv.length - 1] / k.varLim],
+      [L("VaR 99%", "VaR 99 %"), k.rv[k.rv.length - 1] / k.varLim],
       [L("Net position", "Position nette"), Math.abs(k.net) / k.posLim],
       [L("Monthly stop-loss", "Stop-loss mensuel"), k.mdd / k.stopLim],
       [L("Stress", "Stress"), Math.max(0, -k.worst) / k.stressLim]
     ].map(function (r) {
-      var u = r[1] * 100, st = u >= 100 ? 2 : u >= 80 ? 1 : 0;
+      var u = r[1] * 100, st = u >= 100 ? 2 : u >= 90 ? 1 : 0;
       if (st === 1) warn++; if (st === 2) breach++; top = Math.max(top, u);
       return {
         label: r[0], v: Math.min(u, 120), cls: ["u-ok", "u-warn", "u-breach"][st], strong: st > 0,
@@ -865,7 +885,7 @@
     setStat(card, "ut-breach", String(breach));
     drawHBars(card, svg, instant, {
       rows: rows, fixed: [0, 120], rowH: 34, fmtTick: function (g) { return pct(g, 0); },
-      refs: [{ v: 80, cls: "alert-line" }, { v: 100, cls: "limit-line" }],
+      refs: [{ v: 90, cls: "alert-line" }, { v: 100, cls: "limit-line" }],
       aria: L("Simulated limit usage: highest ", "Utilisation des limites simulée : la plus forte à ") + pct(top, 0) + "."
     });
   }
@@ -874,12 +894,12 @@
   function drawLadder(card, svg, instant) {
     var k = risk(), mi = 0;
     k.lad.forEach(function (v, i) { if (Math.abs(v) > Math.abs(k.lad[mi])) mi = i; });
-    setStat(card, "ld-net", eurKs(k.net, true));
-    setStat(card, "ld-gross", eurKs(k.gross));
+    setStat(card, "ld-net", eur(k.net, true));
+    setStat(card, "ld-gross", eur(k.gross));
     setStat(card, "ld-max", TEN8[mi]);
     drawVBars(card, svg, instant, {
-      items: k.lad.map(function (v, i) { return { label: TEN8[i], v: v, cls: v >= 0 ? "b-pos" : "b-neg", value: eurKs(v, true) + L(" per 1%", " pour 1 %") }; }),
-      aria: L("Simulated delta by tenor, net ", "Delta simulé par maturité, net ") + eurKs(k.net, true) + L(" per 1% price move.", " pour 1 % de variation de prix.")
+      items: k.lad.map(function (v, i) { return { label: TEN8[i], v: v, cls: v >= 0 ? "b-pos" : "b-neg", value: eur(v, true) + L(" per 1%", " pour 1 %") }; }),
+      aria: L("Simulated delta by tenor, net ", "Delta simulé par maturité, net ") + eur(k.net, true) + L(" per 1% price move.", " pour 1 % de variation de prix.")
     });
   }
 
@@ -891,29 +911,29 @@
     var rows = SCOPE.books.map(function (b) { return { b: b, c: -sum(tail.map(function (t) { return b.daily[t]; })) / tail.length }; })
       .sort(function (a, b) { return b.c - a.c; });
     var hedge = sum(rows.map(function (r) { return Math.min(0, r.c); }));
-    setStat(card, "es-total", eurK(es));
+    setStat(card, "es-total", eur(es));
     setStat(card, "es-top", rows[0].b.nm + " " + pct(rows[0].c / es * 100, 0));
-    setStat(card, "es-hedge", hedge < 0 ? eurKs(hedge, true) : "—");
+    setStat(card, "es-hedge", hedge < 0 ? eur(hedge, true) : "—");
     drawHBars(card, svg, instant, {
-      rows: rows.map(function (r) { return { label: r.b.nm, v: r.c, cls: r.c >= 0 ? "b-risk" : "b-pos", value: eurKs(r.c) + " · " + pct(r.c / es * 100, 0) }; }),
+      rows: rows.map(function (r) { return { label: r.b.nm, v: r.c, cls: r.c >= 0 ? "b-risk" : "b-pos", value: eur(r.c) + " · " + pct(r.c / es * 100, 0) }; }),
       rowH: rows.length > 5 ? 24 : 30,
-      aria: L("Simulated contributions to an expected shortfall of ", "Contributions simulées à un expected shortfall de ") + eurK(es) + "."
+      aria: L("Simulated contributions to an expected shortfall of ", "Contributions simulées à un expected shortfall de ") + eur(es) + "."
     });
   }
 
   // ---------- 11. diversification ----------
   function drawDivers(card, svg, instant) {
-    var gs = groupsOfScope().map(function (g) { return { name: g.name, full: g.full, v: var95(seriesOf(g.books)) }; });
-    var tot = var95(SCOPE.daily), sm = sum(gs.map(function (g) { return g.v; })), dv = tot - sm, run = 0;
-    setStat(card, "dv-sum", eurK(sm));
-    setStat(card, "dv-var", eurK(tot));
+    var gs = groupsOfScope().map(function (g) { return { name: g.name, full: g.full, v: var99(seriesOf(g.books)) }; });
+    var tot = var99(SCOPE.daily), sm = sum(gs.map(function (g) { return g.v; })), dv = tot - sm, run = 0;
+    setStat(card, "dv-sum", eur(sm));
+    setStat(card, "dv-var", eur(tot));
     setStat(card, "dv-gain", sm > 0 ? pct(dv / sm * 100, 0) : "—");
-    var items = gs.map(function (g) { var it = { label: g.name, title: g.full, b: run, v: g.v, cls: "b-risk", value: eurKs(g.v) }; run += g.v; return it; });
-    items.push({ label: L("Divers.", "Divers."), title: L("Diversification", "Diversification"), b: sm, v: dv, cls: "b-pos", value: eurKs(dv, true) });
-    items.push({ label: "VaR", title: L("Scope VaR", "VaR du périmètre"), b: 0, v: tot, cls: "b-total", value: eurKs(tot) });
+    var items = gs.map(function (g) { var it = { label: g.name, title: g.full, b: run, v: g.v, cls: "b-risk", value: eur(g.v) }; run += g.v; return it; });
+    items.push({ label: L("Divers.", "Divers."), title: L("Diversification", "Diversification"), b: sm, v: dv, cls: "b-pos", value: eur(dv, true) });
+    items.push({ label: "VaR", title: L("Scope VaR", "VaR du périmètre"), b: 0, v: tot, cls: "b-total", value: eur(tot) });
     drawVBars(card, svg, instant, {
       items: items, labelW: 52,
-      aria: L("Simulated standalone VaR adding up to ", "VaR autonomes simulées totalisant ") + eurK(sm) + L(", diversified VaR ", ", VaR diversifiée ") + eurK(tot) + "."
+      aria: L("Simulated standalone VaR adding up to ", "VaR individuelles simulées totalisant ") + eur(sm) + L(", diversified VaR ", ", VaR diversifiée ") + eur(tot) + "."
     });
   }
 
@@ -926,26 +946,26 @@
       return;
     }
     var vg = TEN6.map(function (_, j) { return sum(bk.map(function (b) { return b.vega[j]; })); });
-    setStat(card, "vg-net", eurKs(sum(vg), true));
-    setStat(card, "vg-front", eurKs(vg[0] + vg[1], true));
-    setStat(card, "vg-back", eurKs(vg[4] + vg[5], true));
+    setStat(card, "vg-net", eur(sum(vg), true));
+    setStat(card, "vg-front", eur(vg[0] + vg[1], true));
+    setStat(card, "vg-back", eur(vg[4] + vg[5], true));
     drawVBars(card, svg, instant, {
-      items: vg.map(function (v, i) { return { label: TEN6[i], v: v, cls: v >= 0 ? "b-pos" : "b-neg", value: eurKs(v, true) + L(" per vol point", " par point de vol") }; }),
-      aria: L("Simulated vega by tenor, net ", "Vega simulé par maturité, net ") + eurKs(sum(vg), true) + L(" per volatility point.", " par point de volatilité.")
+      items: vg.map(function (v, i) { return { label: TEN6[i], v: v, cls: v >= 0 ? "b-pos" : "b-neg", value: eur(v, true) + L(" per vol point", " par point de vol") }; }),
+      aria: L("Simulated vega by tenor, net ", "Vega simulé par maturité, net ") + eur(sum(vg), true) + L(" per volatility point.", " par point de volatilité.")
     });
   }
 
   // ---------- 13. independent price verification ----------
   function drawIpv(card, svg, instant) {
     var d = TEN6.map(function (_, j) { return sum(SCOPE.books.map(function (b) { return b.ipv[j]; })); });
-    var tol = Math.max(2, Math.round(sd(SCOPE.daily) * 0.12)), out = d.filter(function (v) { return Math.abs(v) > tol; }).length;
-    setStat(card, "ipv-net", eurKs(sum(d), true));
+    var tol = Math.max(0.4, r1(sd(SCOPE.daily) * 0.12)), out = d.filter(function (v) { return Math.abs(v) > tol; }).length;
+    setStat(card, "ipv-net", eur(sum(d), true));
     setStat(card, "ipv-out", String(out));
-    setStat(card, "ipv-tol", "± " + eurK(tol));
+    setStat(card, "ipv-tol", "± " + eur(tol));
     drawVBars(card, svg, instant, {
-      items: d.map(function (v, i) { return { label: TEN6[i], v: v, cls: Math.abs(v) > tol ? "b-neg" : "b-risk", value: eurKs(v, true) + (Math.abs(v) > tol ? L(" · out of tolerance", " · hors tolérance") : "") }; }),
+      items: d.map(function (v, i) { return { label: TEN6[i], v: v, cls: Math.abs(v) > tol ? "b-neg" : "b-risk", value: eur(v, true) + (Math.abs(v) > tol ? L(" · out of tolerance", " · hors tolérance") : "") }; }),
       band: [-tol, tol],
-      aria: L("Simulated price verification: ", "Contrôle des prix simulé : ") + out + L(" tenor(s) outside a tolerance of ", " maturité(s) hors d'une tolérance de ") + "± " + eurK(tol) + "."
+      aria: L("Simulated price verification: ", "Contrôle des prix simulé : ") + out + L(" tenor(s) outside a tolerance of ", " maturité(s) hors d'une tolérance de ") + "± " + eur(tol) + "."
     });
   }
 
@@ -983,8 +1003,8 @@
     for (var m = 0; m < 12; m++) tot.push(sum(M.map(function (row) { return row[m]; })));
     var bi = 0, wi = 0;
     tot.forEach(function (v, m) { if (v > tot[bi]) bi = m; if (v < tot[wi]) wi = m; });
-    setStat(card, "mo-best", MONTHS[bi].slice(0, 3) + ". " + eurK(tot[bi], true));
-    setStat(card, "mo-worst", MONTHS[wi].slice(0, 3) + ". " + eurK(tot[wi], true));
+    setStat(card, "mo-best", MONTHS[bi].slice(0, 3) + ". " + eur(tot[bi], true));
+    setStat(card, "mo-worst", MONTHS[wi].slice(0, 3) + ". " + eur(tot[wi], true));
     setStat(card, "mo-pos", tot.filter(function (v) { return v > 0; }).length + " / 12");
     tween(1400, instant, live, function (e, raw) {
       cells.forEach(function (c) {
@@ -993,12 +1013,12 @@
         if (c.t) c.t.setAttribute("opacity", o >= 1 ? 1 : 0);
       });
     }, function () {
-      finish(svg, L("Simulated monthly P&L heatmap. Best month ", "Carte de chaleur simulée du P&L mensuel. Meilleur mois ") + MONTHS[bi] + " " + eurK(tot[bi], true) + L(", worst ", ", pire ") + MONTHS[wi] + " " + eurK(tot[wi], true) + ".");
+      finish(svg, L("Simulated monthly P&L heatmap. Best month ", "Carte de chaleur simulée du P&L mensuel. Meilleur mois ") + MONTHS[bi] + " " + eur(tot[bi], true) + L(", worst ", ", pire ") + MONTHS[wi] + " " + eur(tot[wi], true) + ".");
     });
     var zones = [];
     M.forEach(function (row, i) {
       row.forEach(function (v, m) {
-        zones.push({ x: Lm + m * cw, y: T + i * rowH, w: cw, h: rowH, tx: Lm + m * cw + cw / 2, ty: T + i * rowH, title: gs[i].full + " · " + MONTHS[m], value: eurK(v, true) });
+        zones.push({ x: Lm + m * cw, y: T + i * rowH, w: cw, h: rowH, tx: Lm + m * cw + cw / 2, ty: T + i * rowH, title: gs[i].full + " · " + MONTHS[m], value: eur(v, true) });
       });
     });
     zoneHover(svg, W, zones);
@@ -1007,7 +1027,7 @@
   // ---------- 15. P&L against risk ----------
   function drawRet(card, svg, instant) {
     var live = alive(svg);
-    var pts = SCOPE.books.map(function (b) { return { nm: b.nm, x: var95(b.daily), y: sum(b.daily) }; });
+    var pts = SCOPE.books.map(function (b) { return { nm: b.nm, x: var99(b.daily), y: sum(b.daily) }; });
     var s = size(svg, 0.55, 220, 270), W = s.W, H = s.H, Lm = 46, R = 14, T = 14, B = 24;
     var dx = domainZ(0, Math.max.apply(null, pts.map(function (p) { return p.x; })) * 1.12, W < 400 ? 3 : 5);
     var ys = pts.map(function (p) { return p.y; }), span = (Math.max.apply(null, ys.concat(0)) - Math.min.apply(null, ys.concat(0))) || 1;
@@ -1017,7 +1037,7 @@
     clear(svg);
     yGrid(svg, dy, Lm, W, R, y);
     ticks(dx).forEach(function (g) { label(svg, x(g), H - 6, num(g, dx.dec), "axis", g === dx.lo ? "start" : "middle"); });
-    var book = var95(SCOPE.daily), ratio = SCOPE.ytd / book;
+    var book = var99(SCOPE.daily), ratio = SCOPE.ytd / book;
     // Book average: P&L / VaR of the whole scope, as a dashed ray from the origin.
     var xe = dx.hi, ye = ratio * xe;
     if (ye > dy.hi) { ye = dy.hi; xe = ye / ratio; } else if (ye < dy.lo) { ye = dy.lo; xe = ye / ratio; }
@@ -1047,10 +1067,10 @@
     setStat(card, "rt-worst", rs[rs.length - 1].nm + " " + rtxt(rs[rs.length - 1].r));
     tween(900, instant, live, function (e) { marks.forEach(function (c) { c.setAttribute("r", 5.5 * e); }); }, function () {
       pts.forEach(function (p) { if (p.t) p.t.setAttribute("opacity", 1); });
-      finish(svg, L("Simulated YTD P&L against VaR 95% by sub-book; scope ratio ", "P&L YTD simulé face à la VaR 95 % par sous-book ; ratio du périmètre ") + rtxt(ratio) + ".");
+      finish(svg, L("Simulated YTD P&L against the 1-day VaR 99% by sub-book; scope ratio ", "P&L YTD simulé face à la VaR 99 % à 1 jour par sous-book ; ratio du périmètre ") + rtxt(ratio) + ".");
     });
     zoneHover(svg, W, pts.map(function (p) {
-      return { x: x(p.x) - 12, y: y(p.y) - 12, w: 24, h: 24, tx: x(p.x), ty: y(p.y), title: p.nm, value: "P&L " + eurK(p.y, true) + " · VaR " + eurK(p.x) };
+      return { x: x(p.x) - 12, y: y(p.y) - 12, w: 24, h: 24, tx: x(p.x), ty: y(p.y), title: p.nm, value: "P&L " + eur(p.y, true) + " · VaR " + eur(p.x) };
     }));
   }
 
@@ -1058,12 +1078,12 @@
   function drawCredit(card, svg, instant) {
     var C = ENT.credit, warn = 0, top = 0;
     var rows = C.map(function (c) {
-      var u = c.expo / c.limit * 100; if (u >= 80) warn++; top = Math.max(top, u);
-      return { label: c.name + " · " + c.rating, v: c.expo, mark: c.limit, cls: u >= 80 ? "u-warn" : "u-ok", strong: u >= 80,
-        value: pct(u, 0) + (u >= 80 ? L(" · alert", " · alerte") : ""), title: L("Counterparty ", "Contrepartie ") + c.name + " (" + c.rating + ")",
-        tip: eurK(c.expo) + " / " + eurK(c.limit) };
+      var u = c.expo / c.limit * 100, al = u >= 90; if (al) warn++; top = Math.max(top, u);
+      return { label: c.name + " · " + c.rating, v: c.expo, mark: c.limit, cls: u >= 100 ? "u-breach" : al ? "u-warn" : "u-ok", strong: al,
+        value: pct(u, 0) + (u >= 100 ? L(" · breach", " · dépassement") : al ? L(" · alert", " · alerte") : ""), title: L("Counterparty ", "Contrepartie ") + c.name + " (" + c.rating + ")",
+        tip: eur(c.expo) + " / " + eur(c.limit) };
     });
-    setStat(card, "cr-total", eurK(sum(C.map(function (c) { return c.expo; }))));
+    setStat(card, "cr-total", eur(sum(C.map(function (c) { return c.expo; }))));
     setStat(card, "cr-max", pct(top, 0));
     setStat(card, "cr-warn", String(warn));
     drawHBars(card, svg, instant, { rows: rows, rowH: 24, aria: L("Simulated credit exposure of eight anonymised counterparties against their limits.", "Exposition de crédit simulée de huit contreparties anonymisées face à leurs limites.") });
@@ -1073,29 +1093,29 @@
   function drawPfe(card, svg, instant) {
     var P = ENT.pfe, ee = P.map(function (p) { return p[0]; }), pf = P.map(function (p) { return p[1]; }), pk = 0;
     pf.forEach(function (v, i) { if (v > pf[pk]) pk = i; });
-    setStat(card, "pf-peak", eurK(pf[pk]));
+    setStat(card, "pf-peak", eur(pf[pk]));
     setStat(card, "pf-when", L("month ", "mois ") + pk);
-    setStat(card, "pf-ee", eurK(sum(ee) / ee.length));
+    setStat(card, "pf-ee", eur(sum(ee) / ee.length));
     drawLines(card, svg, instant, {
       series: [{ pts: pf, cls: "line-2", area: "area-2" }, { pts: ee, cls: "line-dark" }], zero: true, ms: 1500,
       xl: [[0, "M0"], [6, "M6"], [12, "M12"], [18, "M18"], [24, "M24"]],
-      tip: function (i) { return [L("Month ", "Mois ") + i, "EE " + eurK(ee[i]) + " · PFE " + eurK(pf[i])]; },
-      aria: L("Simulated exposure profile over 24 months, PFE 95% peaking at ", "Profil d'exposition simulé sur 24 mois, PFE 95 % au plus haut à ") + eurK(pf[pk]) + "."
+      tip: function (i) { return [L("Month ", "Mois ") + i, "EE " + eur(ee[i]) + " · PFE " + eur(pf[i])]; },
+      aria: L("Simulated exposure profile over 24 months, PFE 95% peaking at ", "Profil d'exposition simulé sur 24 mois, PFE 95 % au plus haut à ") + eur(pf[pk]) + "."
     });
   }
 
   // ---------- 18. liquidity under stress (entity-wide) ----------
   function drawLiq(card, svg, instant) {
     var res = ENT.liq.map(function (p) { return p[0]; }), need = ENT.liq.map(function (p) { return p[1]; }), n = res.length;
-    setStat(card, "lq-res", eurM(res[n - 1]));
-    setStat(card, "lq-need", eurM(need[n - 1]));
+    setStat(card, "lq-res", eur(res[n - 1]));
+    setStat(card, "lq-need", eur(need[n - 1]));
     setStat(card, "lq-cov", num(res[n - 1] / need[n - 1], 1) + "×");
     drawLines(card, svg, instant, {
       series: [{ pts: res, cls: "line-dark" }, { pts: need, cls: "line-2" }], zero: true, ms: 1500,
       fmtAxis: function (g) { return num(g, 0); },
       xl: [[0, L("D−60", "J−60")], [30, L("D−30", "J−30")], [n - 1, L("Today", "Aujourd'hui")]],
-      tip: function (i) { return [L("Day ", "Jour ") + (i - n + 1), L("Reserve ", "Réserve ") + eurM(res[i]) + " · " + L("need ", "besoin ") + eurM(need[i])]; },
-      aria: L("Simulated liquidity reserve of ", "Réserve de liquidité simulée de ") + eurM(res[n - 1]) + L(" against a stressed margin need of ", " face à un besoin de marge en stress de ") + eurM(need[n - 1]) + "."
+      tip: function (i) { return [L("Day ", "Jour ") + (i - n + 1), L("Reserve ", "Réserve ") + eur(res[i]) + " · " + L("need ", "besoin ") + eur(need[i])]; },
+      aria: L("Simulated liquidity reserve of ", "Réserve de liquidité simulée de ") + eur(res[n - 1]) + L(" against a stressed margin need of ", " face à un besoin de marge en stress de ") + eur(need[n - 1]) + "."
     });
   }
 
@@ -1200,7 +1220,7 @@
     if (!note) return;
     if (!dim) { note.textContent = L("Whole book: 4 desks, 7 products, 3 regions.", "Book complet : 4 desks, 7 produits, 3 zones."); return; }
     var nm = DIMS[dim].filter(function (d) { return d[0] === key; })[0][1];
-    note.textContent = L("Scope: ", "Périmètre : ") + nm + " · " + L("YTD ", "YTD ") + eurK(SCOPE.ytd, true);
+    note.textContent = L("Scope: ", "Périmètre : ") + nm + " · " + L("YTD ", "YTD ") + eur(SCOPE.ytd, true);
   }
   function select(dim, key) {
     CUR = { dim: dim, key: key };
@@ -1226,7 +1246,7 @@
       var b = document.createElement("button");
       b.type = "button"; b.className = "viz-chip"; b.dataset.key = d[0];
       var nm = document.createElement("span"); nm.className = "viz-chip-name"; nm.textContent = d[1];
-      var v = document.createElement("span"); v.className = "viz-chip-val"; v.textContent = eurK(scopeOf(dim, d[0]).ytd, true);
+      var v = document.createElement("span"); v.className = "viz-chip-val"; v.textContent = eur(scopeOf(dim, d[0]).ytd, true);
       b.appendChild(nm); b.appendChild(v);
       b.addEventListener("click", function () { select(dim, d[0]); });
       chips.appendChild(b);
@@ -1248,11 +1268,16 @@
   // ---------- new scenario: a fresh simulated year, same scope ----------
   var reroll = document.querySelector(".viz-reroll");
   if (reroll) reroll.addEventListener("click", function () {
-    simulate(Math.floor(Math.random() * 1e9), true);
+    // A new year keeps the order of magnitude: a whole-book P&L between EUR 100m and 1bn.
+    for (var tries = 0; tries < 50; tries++) {
+      simulate(Math.floor(Math.random() * 1e9), true);
+      var ytd = scopeOf(null).ytd;
+      if (ytd >= 100 && ytd <= 1000) break;
+    }
     ALL = scopeOf(null);
     SCOPE = CUR.dim ? scopeOf(CUR.dim, CUR.key) : ALL;
     if (chips && CUR.dim) chips.querySelectorAll(".viz-chip").forEach(function (b) {
-      b.querySelector(".viz-chip-val").textContent = eurK(scopeOf(CUR.dim, b.dataset.key).ytd, true);
+      b.querySelector(".viz-chip-val").textContent = eur(scopeOf(CUR.dim, b.dataset.key).ytd, true);
     });
     setNote(CUR.dim, CUR.key);
     reroll.classList.remove("spin"); void reroll.offsetWidth; reroll.classList.add("spin");
