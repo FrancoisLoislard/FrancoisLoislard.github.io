@@ -44,10 +44,11 @@ The site must show none of them once live.
 - Charts use simulated data only (seeded generator in `charts.js`: every visitor first sees the same year, and the "New scenario" button draws a fresh one) and say
   so on the page. Never real book, P&L or limit figures from any employer. Every scope of the dashboard is a
   sum of the same eight simulated sub-books, so desks, products and regions add up to the overview.
-- "Risk views" shows 20 numbered example views (01-20), a pool from which the owner keeps the most relevant.
-  Views 01-15 follow the scope tabs; 16-20 (credit, PFE, liquidity, REMIT/EMIR reconciliation, confirmations)
-  are entity-wide and say "All businesses". Labels of the 20 views were checked on about 1,350 random
-  scope/scenario combinations, EN and FR, at desktop and mobile widths: no overlap, no overflow.
+- "Risk views" shows 20 example views in three carousels: Essentials (7), Recommended (7), Tailored (6).
+  Credit, PFE, liquidity, REMIT/EMIR reconciliation and confirmations are entity-wide and say "All businesses";
+  the other views follow the scope tabs. The hero carousel reuses five essential views, always on the whole book.
+  Charts outside a carousel's view redraw when they slide in. Labels were checked on about 900 random
+  scope/scenario combinations, EN and FR, at desktop, tablet and mobile widths: no overlap, no overflow.
 - No personal P&L figures, and never "trading inside a framework I designed".
 - Product pictograms are drawn for the site. No exchange, hub or company logos (trademarks).
 - Writing style: trading vocabulary, short sentences, no marketing superlatives.

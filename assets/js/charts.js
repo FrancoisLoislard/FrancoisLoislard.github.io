@@ -1,5 +1,5 @@
-// Animated, illustrative figures: hero fan chart, risk cycle, and the "Risk views" dashboard
-// (twenty examples of monitored figures) on a simulated multi-product book.
+// Animated, illustrative figures: hero carousel, risk cycle, and the "Risk views" dashboard
+// (twenty examples of monitored figures in three carousels) on a simulated multi-product book.
 // All data is simulated with seeded generators: every visitor first sees the same year, and the
 // "New scenario" button draws a fresh one (daily P&L, today's P&L explain and the stop-loss paths).
 // Every scope (desk, product, region) is a sum of the same eight sub-books, so all views reconcile.
@@ -291,40 +291,14 @@
   }
   var SCOPE = scopeOf(null);
   var CUR = { dim: null, key: null };   // current scope of the dashboard
-
-  // ---------- 1. hero fan chart ----------
-  function drawFan(card, svg, instant) {
-    var live = alive(svg);
-    var s = size(svg, 0.58, 200, 280), W = s.W, H = s.H, Lm = 36, R = 10, T = 12, B = 26, months = 36, vol = 0.25;
-    function median(m) { return 82 - 0.18 * m + 13 * Math.cos((2 * Math.PI * (m + 1)) / 12); }
-    var pts = [];
-    for (var m = 0; m <= months; m++) {
-      var sd = vol * Math.sqrt(Math.max(m, 0.5) / 12), p50 = median(m);
-      pts.push({ m: m, p50: p50, p05: p50 * Math.exp(-1.645 * sd), p25: p50 * Math.exp(-0.674 * sd), p75: p50 * Math.exp(0.674 * sd), p95: p50 * Math.exp(1.645 * sd) });
-    }
-    function x(mm) { return Lm + (mm / months) * (W - Lm - R); }
-    function y(v) { return T + (1 - v / 200) * (H - T - B); }
-    function band(lo, hi) {
-      var top = pts.map(function (p) { return [x(p.m), y(p[hi])]; });
-      var bot = pts.slice().reverse().map(function (p) { return [x(p.m), y(p[lo])]; });
-      return path(top) + " " + path(bot).replace(/^M/, "L") + " Z";
-    }
-    clear(svg);
-    [0, 50, 100, 150, 200].forEach(function (v) {
-      el(svg, "line", { x1: Lm, x2: W - R, y1: y(v), y2: y(v), "class": "grid" });
-      label(svg, Lm - 8, y(v) + 4, v, "axis", "end");
-    });
-    var yr = FR ? "A" : "Y";
-    [["M+1", 1], [yr + "+1", 12], [yr + "+2", 24], [yr + "+3", 36]].forEach(function (d) {
-      label(svg, x(d[1]), H - 6, d[0], "axis", d[1] === 36 ? "end" : "middle");
-    });
-    var cp = el(el(svg, "defs", {}), "clipPath", { id: "fan-clip" });
-    var cr = el(cp, "rect", { x: 0, y: 0, width: 0, height: H });
-    var g = el(svg, "g", { "clip-path": "url(#fan-clip)" });
-    el(g, "path", { d: band("p05", "p95"), "class": "band-outer" });
-    el(g, "path", { d: band("p25", "p75"), "class": "band-inner" });
-    el(g, "path", { d: path(pts.map(function (p) { return [x(p.m), y(p.p50)]; })), "class": "median" });
-    tween(1800, instant, live, function (e) { cr.setAttribute("width", Lm + e * (W - Lm)); });
+  var ALL = SCOPE;                       // whole book of the current scenario, shown in the hero
+  // Hero charts always show the whole book, whatever scope the dashboard is on.
+  function overview(fn) {
+    return function (card, svg, instant) {
+      var s = SCOPE, c = CUR;
+      SCOPE = ALL; CUR = { dim: null, key: null };
+      try { fn(card, svg, instant); } finally { SCOPE = s; CUR = c; }
+    };
   }
 
   // ---------- 2. cumulative P&L with max drawdown ----------
@@ -1157,12 +1131,14 @@
   }
 
   // ---------- wiring: draw when scrolled into view, redraw on resize ----------
-  var CHARTS = [["fan-chart", drawFan], ["chart-pnl", drawPnl], ["chart-var", drawVar], ["chart-stop", drawStop], ["chart-bridge", drawBridge],
+  var CHARTS = [["chart-pnl", drawPnl], ["chart-var", drawVar], ["chart-stop", drawStop], ["chart-bridge", drawBridge],
     ["chart-varlim", drawVarLimit], ["chart-backtest", drawBacktest], ["chart-stress", drawStress], ["chart-usage", drawUsage],
     ["chart-ladder", drawLadder], ["chart-contrib", drawContrib], ["chart-divers", drawDivers], ["chart-vega", drawVega],
     ["chart-ipv", drawIpv], ["chart-monthly", drawMonthly], ["chart-ret", drawRet], ["chart-credit", drawCredit],
-    ["chart-pfe", drawPfe], ["chart-liq", drawLiq], ["chart-recon", drawRecon], ["chart-confirm", drawConfirm]];
-  var drawn = [], dashboard = [];
+    ["chart-pfe", drawPfe], ["chart-liq", drawLiq], ["chart-recon", drawRecon], ["chart-confirm", drawConfirm],
+    ["hero-pnl", overview(drawPnl)], ["hero-bridge", overview(drawBridge)], ["hero-varlim", overview(drawVarLimit)],
+    ["hero-stress", overview(drawStress)], ["hero-usage", overview(drawUsage)]];
+  var drawn = [], dashboard = [], hero = [];
   var io = ("IntersectionObserver" in window && !REDUCED)
     ? new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { if (en.isIntersecting) en.target.__draw(false); });
@@ -1181,7 +1157,9 @@
       if (drawn.indexOf(svg) < 0) drawn.push(svg);
       c[1](card, svg, instant);
     };
-    if (c[0] !== "fan-chart") dashboard.push(svg);
+    var inHero = c[0].indexOf("hero-") === 0;
+    (inHero ? hero : dashboard).push(svg);
+    if (inHero && !svg.closest(".is-active")) return;   // other hero slides draw when shown
     if (io) io.observe(svg); else svg.__draw(true);
   });
 
@@ -1199,9 +1177,24 @@
   var tabs = document.querySelectorAll(".viz-tabs [role=tab]");
   var chips = document.querySelector(".viz-chips");
   var note = document.querySelector(".viz-scope-note");
+  // A chart in view redraws now; one off screen or outside its carousel redraws when it comes into view.
+  function inView(svg) {
+    var r = svg.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return false;
+    var track = svg.closest(".viz-track");
+    if (!track) return true;
+    var t = track.getBoundingClientRect();
+    return r.right > t.left + 8 && r.left < t.right - 8;
+  }
+  function refresh(list) {
+    list.forEach(function (svg) {
+      if (io && !inView(svg)) { svg.__gen = (svg.__gen || 0) + 1; io.observe(svg); }
+      else svg.__draw(false);
+    });
+  }
   function redrawDashboard() {
     SPEED = 0.55;
-    dashboard.forEach(function (svg) { svg.__draw(false); });
+    refresh(dashboard);
   }
   function setNote(dim, key) {
     if (!note) return;
@@ -1211,7 +1204,7 @@
   }
   function select(dim, key) {
     CUR = { dim: dim, key: key };
-    SCOPE = scopeOf(dim, key);
+    SCOPE = dim ? scopeOf(dim, key) : ALL;
     if (chips) chips.querySelectorAll(".viz-chip").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.key === key)); });
     setNote(dim, key);
     redrawDashboard();
@@ -1256,15 +1249,78 @@
   var reroll = document.querySelector(".viz-reroll");
   if (reroll) reroll.addEventListener("click", function () {
     simulate(Math.floor(Math.random() * 1e9), true);
-    SCOPE = scopeOf(CUR.dim, CUR.key);
+    ALL = scopeOf(null);
+    SCOPE = CUR.dim ? scopeOf(CUR.dim, CUR.key) : ALL;
     if (chips && CUR.dim) chips.querySelectorAll(".viz-chip").forEach(function (b) {
       b.querySelector(".viz-chip-val").textContent = eurK(scopeOf(CUR.dim, b.dataset.key).ytd, true);
     });
     setNote(CUR.dim, CUR.key);
     reroll.classList.remove("spin"); void reroll.offsetWidth; reroll.classList.add("spin");
     SPEED = 0.8;
-    dashboard.forEach(function (svg) { svg.__draw(false); });
+    refresh(dashboard);
+    hero.forEach(function (svg) { if (drawn.indexOf(svg) >= 0) svg.__draw(true); });
   });
+
+  // ---------- risk views: one carousel per row, two cards in view on wide screens ----------
+  document.querySelectorAll(".viz-tier").forEach(function (tier) {
+    var track = tier.querySelector(".viz-track"), cards = track.children, n = cards.length;
+    var prev = tier.querySelector(".car-prev"), next = tier.querySelector(".car-next"), count = tier.querySelector(".viz-count");
+    function step() { return n > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth; }
+    function update() {
+      var st = step(), per = Math.max(1, Math.round((track.clientWidth + 4) / st));
+      var first = Math.min(n - per, Math.round(track.scrollLeft / st));
+      count.textContent = (per > 1 ? (first + 1) + "–" + Math.min(n, first + per) : String(first + 1)) + " / " + n;
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
+    }
+    function go(dir) { track.scrollBy({ left: dir * step(), behavior: REDUCED ? "auto" : "smooth" }); }
+    prev.addEventListener("click", function () { go(-1); });
+    next.addEventListener("click", function () { go(1); });
+    var raf = 0;
+    track.addEventListener("scroll", function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
+
+  // ---------- hero: the dashboard's key views, one at a time ----------
+  (function heroShow() {
+    var root = document.querySelector(".hero-show");
+    if (!root) return;
+    var slides = [].slice.call(root.querySelectorAll(".hero-slide"));
+    var dots = [].slice.call(root.querySelectorAll(".hero-dot"));
+    var cur = 0, timer = null, manual = false, hover = false, seen = !("IntersectionObserver" in window);
+    function show(i) {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach(function (s, j) {
+        var on = j === cur;
+        s.classList.toggle("is-active", on);
+        if (on) { s.removeAttribute("aria-hidden"); s.removeAttribute("inert"); }
+        else { s.setAttribute("aria-hidden", "true"); s.setAttribute("inert", ""); }
+      });
+      dots.forEach(function (d, j) { d.setAttribute("aria-current", String(j === cur)); });
+      var svg = slides[cur].querySelector("svg");
+      if (svg && svg.__draw) { if (io) io.unobserve(svg); SPEED = 1; svg.__draw(false); }
+    }
+    function stop() { clearInterval(timer); timer = null; }
+    function start() {
+      stop();
+      if (manual || REDUCED || hover || !seen || document.hidden) return;
+      timer = setInterval(function () { show(cur + 1); }, 7000);
+    }
+    function pick(i) { manual = true; stop(); show(i); }
+    root.querySelector(".car-prev").addEventListener("click", function () { pick(cur - 1); });
+    root.querySelector(".car-next").addEventListener("click", function () { pick(cur + 1); });
+    dots.forEach(function (d, j) { d.addEventListener("click", function () { pick(j); }); });
+    root.addEventListener("mouseenter", function () { hover = true; stop(); });
+    root.addEventListener("mouseleave", function () { hover = false; start(); });
+    root.addEventListener("focusin", function () { hover = true; stop(); });
+    root.addEventListener("focusout", function () { hover = false; start(); });
+    document.addEventListener("visibilitychange", start);
+    if (!seen) new IntersectionObserver(function (en) {
+      en.forEach(function (e) { seen = e.isIntersecting; if (seen) start(); else stop(); });
+    }, { threshold: 0.3 }).observe(root);
+    else start();
+  })();
 
   // ---------- risk cycle: five steps around a ring, the active one highlighted ----------
   (function cycle() {
