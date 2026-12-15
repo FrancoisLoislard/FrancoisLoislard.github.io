@@ -413,7 +413,8 @@
       el(svg, "line", { x1: Lm, x2: W - R, y1: y(g), y2: y(g), "class": g === 0 ? "zero" : "grid" });
       label(svg, Lm - 8, y(g) + 4, g, "axis", "end");
     });
-    ticks(xd).forEach(function (t) { if (t >= lo && t <= hi) label(svg, x(t), H - 6, num(t, xd.dec), "axis"); });
+    // A tick at the very left would sit on the y-axis "0": that one goes unlabelled.
+    ticks(xd).forEach(function (t) { if (t >= lo && t <= hi && x(t) > Lm + 14) label(svg, x(t), H - 6, num(t, xd.dec), "axis"); });
     var bars = counts.map(function (cn, j) {
       var a = lo + j * bin;
       return { h: cn, x: x(a) + (slot - bw) / 2, a: a, p: el(svg, "path", { "class": a + bin / 2 < q99 ? "bar tail" : "bar" }) };
@@ -1289,23 +1290,66 @@
   });
 
   // ---------- risk views: one carousel per row, two cards in view on wide screens ----------
+  // A row plays by itself while in view (a first move after 3.5 s, then one card every 6 s, back to the start
+  // at the end) so it reads as a carousel. It stops for good once the reader takes over (arrows, dots, swipe,
+  // keyboard), waits while the mouse moves over it or focus is inside, and never runs with reduced motion.
   document.querySelectorAll(".viz-tier").forEach(function (tier) {
     var track = tier.querySelector(".viz-track"), cards = track.children, n = cards.length;
     var prev = tier.querySelector(".car-prev"), next = tier.querySelector(".car-next"), count = tier.querySelector(".viz-count");
+    var per = 1, timer = null, started = false, taken = false, seen = false, focused = false, lastMove = 0, autoTo = null;
+    var dotsWrap = document.createElement("div");
+    dotsWrap.className = "viz-dots";
+    dotsWrap.setAttribute("aria-hidden", "true");   // the arrows are the keyboard route; the dots are a pointer shortcut
+    var dots = [].map.call(cards, function (c, i) {
+      var d = document.createElement("button");
+      d.type = "button"; d.className = "viz-dot"; d.tabIndex = -1;
+      d.addEventListener("click", function () { takeOver(); toCard(i); });
+      dotsWrap.appendChild(d);
+      return d;
+    });
+    track.parentNode.insertBefore(dotsWrap, track.nextSibling);
     function step() { return n > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth; }
+    function atEnd() { return track.scrollLeft > track.scrollWidth - track.clientWidth - 4; }
     function update() {
-      var st = step(), per = Math.max(1, Math.round((track.clientWidth + 4) / st));
-      var first = Math.min(n - per, Math.round(track.scrollLeft / st));
+      var st = step();
+      per = Math.max(1, Math.round((track.clientWidth + 4) / st));
+      var first = atEnd() ? n - per : Math.max(0, Math.min(n - per, Math.round(track.scrollLeft / st)));
       count.textContent = (per > 1 ? (first + 1) + "–" + Math.min(n, first + per) : String(first + 1)) + " / " + n;
       prev.disabled = track.scrollLeft < 4;
-      next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4;
+      next.disabled = atEnd();
+      dots.forEach(function (d, i) { d.classList.toggle("on", i >= first && i < first + per); });
     }
+    function toCard(i) { track.scrollTo({ left: Math.min(i, n - per) * step(), behavior: REDUCED ? "auto" : "smooth" }); }
     function go(dir) { track.scrollBy({ left: dir * step(), behavior: REDUCED ? "auto" : "smooth" }); }
-    prev.addEventListener("click", function () { go(-1); });
-    next.addEventListener("click", function () { go(1); });
+    function stop() { clearTimeout(timer); timer = null; }
+    function takeOver() { taken = true; stop(); }
+    function tick() {
+      if (focused || document.hidden || Date.now() - lastMove < 4000) return;
+      // The scroll that follows is ours until it reaches its card, however long the animation takes.
+      autoTo = atEnd() ? 0 : Math.min(track.scrollLeft + step(), track.scrollWidth - track.clientWidth);
+      if (atEnd()) toCard(0); else go(1);
+    }
+    function schedule(ms) { stop(); timer = setTimeout(function () { tick(); schedule(6000); }, ms); }
+    function play() { if (timer || taken || REDUCED || !seen) return; schedule(started ? 6000 : 3500); started = true; }
+    prev.addEventListener("click", function () { takeOver(); go(-1); });
+    next.addEventListener("click", function () { takeOver(); go(1); });
+    track.addEventListener("keydown", takeOver);
+    track.addEventListener("scrollend", function () { autoTo = null; });
     var raf = 0;
-    track.addEventListener("scroll", function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    track.addEventListener("scroll", function () {
+      if (autoTo === null) takeOver();   // a swipe or a trackpad scroll: the reader drives now
+      else if (Math.abs(track.scrollLeft - autoTo) < 2) autoTo = null;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(update);
+    }, { passive: true });
+    // Only a real mouse move pauses the row, not the page scrolling under a still pointer.
+    tier.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) lastMove = Date.now(); });
+    tier.addEventListener("pointerleave", function () { lastMove = 0; });
+    tier.addEventListener("focusin", function () { focused = true; });
+    tier.addEventListener("focusout", function () { focused = false; });
     window.addEventListener("resize", update);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
+      en.forEach(function (e) { seen = e.isIntersecting; if (seen) play(); else stop(); });
+    }, { threshold: 0.5 }).observe(track);
     update();
   });
 
