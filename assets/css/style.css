@@ -177,6 +177,17 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .partner-copy p { color: var(--on-dark-muted); }
 .partner-copy p:last-child { margin: 0; color: var(--on-dark); }
 
+/* Quotes: an accent rule, the words in serif, the author underneath */
+.quote { margin: 0; padding-left: 18px; border-left: 3px solid var(--accent); }
+.quote blockquote { margin: 0; }
+.quote blockquote p { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.45; color: var(--ink); margin: 0; }
+.quote figcaption { margin-top: 8px; font-size: .86rem; color: var(--muted); }
+.story .quote { margin: 1.3em 0; }
+.story .quote blockquote p { font-size: 1.2rem; margin: 0; }
+.partner .quote { margin-top: 22px; }
+.partner .quote blockquote p { color: #fff; font-size: 1.1rem; }
+.partner .quote figcaption { color: var(--on-dark-muted); }
+
 /* Experience: one compact band */
 .section-compact { padding: 64px 0; }
 .exp { display: grid; grid-template-columns: minmax(260px, .8fr) 1.7fr; gap: 48px; align-items: center; }
@@ -354,6 +365,18 @@ mark.todo { background: #fff1a8; color: #5c4a00; padding: 1px 6px; border-radius
 .viz-chip-name { font-weight: 600; color: var(--ink); }
 .viz-chip-val { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .viz-tier + .viz-tier { margin-top: 40px; }
+.viz-more-cta { display: flex; justify-content: center; margin-top: 30px; }
+.viz-more-btn {
+  display: inline-flex; align-items: center; gap: 9px; font: inherit; font-size: .95rem; font-weight: 600; color: var(--ink); cursor: pointer;
+  background: var(--card); border: 1px solid var(--ink); border-radius: 999px; padding: 11px 22px; transition: background .15s, color .15s;
+}
+.viz-more-btn:hover { background: var(--ink); color: #fff; }
+.viz-more-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.viz-more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.viz-more { margin-top: 40px; }
+.viz-more:not([hidden]) { animation: viz-more-in .45s ease-out; }
+@keyframes viz-more-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .viz-more:not([hidden]) { animation: none; } .viz-more-btn svg { transition: none; } }
 .viz-tier-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .viz-tier-title { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; color: var(--ink); margin: 0; }
 .viz-tier-sub { margin: 3px 0 0; font-size: .92rem; color: var(--muted); }

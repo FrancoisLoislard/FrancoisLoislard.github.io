@@ -534,9 +534,11 @@
   function drawBridge(card, svg, instant) {
     var live = alive(svg);
     var s = size(svg, 0.5, 220, 260), W = s.W, H = s.H, Lm = 34, R = 8, T = 22, B = 34;
-    var names = FR ? ["Prix", "Nouveaux\ntrades", "Temps", "Vol", "Change", "Résiduel"] : ["Price", "New\ntrades", "Time", "Vol", "FX", "Residual"];
-    var shortNames = FR ? ["Prix", "Nouv.\ntrades", "Temps", "Vol", "FX", "Résid."] : ["Price", "New\ntrades", "Time", "Vol", "FX", "Resid."];
-    var items = names.map(function (nm, i) { return [nm, SCOPE.x[i]]; });
+    // New trades first, then the market moves on the existing book; the residual closes the bridge.
+    var order = [1, 0, 2, 3, 4, 5];
+    var names = FR ? ["Nouveaux\ntrades", "Prix", "Temps", "Vol", "Change", "Résiduel"] : ["New\ntrades", "Price", "Time", "Vol", "FX", "Residual"];
+    var shortNames = FR ? ["Nouv.\ntrades", "Prix", "Temps", "Vol", "FX", "Résid."] : ["New\ntrades", "Price", "Time", "Vol", "FX", "Resid."];
+    var items = names.map(function (nm, i) { return [nm, SCOPE.x[order[i]]]; });
     var total = sum(SCOPE.x), res = SCOPE.x[5];
     var levels = [0], run = 0;
     items.forEach(function (it) { run += it[1]; levels.push(run); });
@@ -1306,6 +1308,21 @@
     window.addEventListener("resize", update);
     update();
   });
+
+  // ---------- risk views: the essentials first, the other two tiers on demand ----------
+  (function moreViews() {
+    var btn = document.querySelector(".viz-more-btn"), more = document.getElementById("viz-more");
+    if (!btn || !more) return;
+    var label = btn.querySelector(".viz-more-label"), closed = label.textContent;
+    btn.addEventListener("click", function () {
+      var open = more.hidden;
+      more.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      label.textContent = open ? btn.dataset.less : closed;
+      // Shown carousels now have a width: let them count their cards again.
+      if (open) window.dispatchEvent(new Event("resize"));
+    });
+  })();
 
   // ---------- hero: the dashboard's key views, one at a time ----------
   (function heroShow() {

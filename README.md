@@ -9,8 +9,6 @@ index.html            Home page, English (all sections)
 legal.html            Legal notice and privacy, English
 fr/index.html         Home page, French
 fr/mentions-legales.html  Legal notice and privacy, French
-insights/*.html       Articles, English (linked from the Insights cards on the home page)
-fr/articles/*.html    Articles, French (same article, French slug)
 assets/css/style.css  Styles (colours and fonts are tokens at the top)
 assets/js/main.js     Mobile menu, footer year, contact form
 assets/js/charts.js   Hero carousel, risk cycle, and the "Risk views" dashboard (P&L, VaR, stop-loss, P&L explain)
@@ -48,7 +46,8 @@ The site must show none of them once live.
   earning EUR 100m to 1bn a year (the default year makes about EUR 500m; "New scenario" redraws until it is inside
   that range), historical VaR 99% 1 day on a 250-day window, alerts at 90% of a limit, limit status in green
   (within limit), orange (alert) and red (breach), always with the word next to the colour.
-- "Risk views" shows 20 example views in three carousels: Essentials (7), Recommended (7), Tailored (6).
+- "Risk views" shows 20 example views in three carousels: Essentials (7) in view, Recommended (7) and Tailored (6)
+  behind a "Discover 13 more views" button. The P&L explain bridge shows new trades first, then price, time, vol, FX, residual.
   Credit, PFE, liquidity, REMIT/EMIR reconciliation and confirmations are entity-wide and say "All businesses";
   the other views follow the scope tabs. The hero carousel reuses five essential views, always on the whole book.
   Charts outside a carousel's view redraw when they slide in. Labels were checked on about 1,100 random
@@ -85,3 +84,8 @@ GitHub Pages lets browsers cache files for 10 minutes. When `style.css` or `main
 ```bash
 V=$(date +%Y%m%d%H%M); sed -i -E "s#(assets/css/style\.css|assets/js/main\.js)(\?v=[A-Za-z0-9]+)?\"#\1?v=$V\"#g" index.html legal.html fr/index.html fr/mentions-legales.html
 ```
+
+## Articles
+
+Taken off the site on 15/12/2026 (Insights section, nav link and the 8 pages). They are kept in git history:
+`git checkout b342f88 -- insights fr/articles` brings them back; the Insights section is in index.html of that commit.
